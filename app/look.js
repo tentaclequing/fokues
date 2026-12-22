@@ -32,6 +32,7 @@
     apply();
     /* Escape hides the tooltip until the pointer or focus comes back. */
     var b = document.querySelector(".theme");
+    if (!b) { return; } /* the privacy page has no such button */
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") { b.classList.add("notip"); } });
     ["mouseleave", "blur"].forEach(function (n) { b.addEventListener(n, function () { b.classList.remove("notip"); }); });
   });

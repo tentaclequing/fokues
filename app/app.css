@@ -7,6 +7,10 @@ section > * + * { margin-top: 1rem; }
 .logo .grain { fill: var(--lime); }
 [data-theme=light] .logo .grain { fill: var(--pink); }
 [data-calm] .logo .grain { fill: currentColor; }
+/* foküs is still being tested. Remove the label in index.html and privacy.html when that is over. */
+.top a.brand { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: .55rem; }
+.beta { font-size: .8rem; font-weight: 700; line-height: 1; padding: .25rem .45rem; border: 2px solid currentColor; }
+[data-calm] .beta { border: 0; border-radius: .5rem; background: var(--surface); color: var(--ink); font-weight: 500; }
 .top .brand { text-transform: none; letter-spacing: 0; font-size: 1.5rem; line-height: 1.2; }
 .top a.theme { display: block; padding: .5rem; }
 .top a.theme:hover { color: var(--black); }
@@ -18,7 +22,12 @@ section > * + * { margin-top: 1rem; }
 .lookcard small { display: block; font-size: .95rem; color: var(--grey); }
 .legal { display: flex; gap: 1.5rem; margin-top: 3rem; font-size: .95rem; }
 .legal a { color: var(--grey); padding: .4rem 0; }
-/* Who made it: a tiny octopus at the end of every page except Focus. */
+/* The privacy page */
+.reading { line-height: 1.6; }
+.reading h2 { margin-top: 2.2rem; }
+.reading p { margin: .7rem 0; }
+.reading hr { border: 0; border-top: var(--line); margin: 4rem 0 3rem; }
+/* Contact and support: a tiny octopus at the end of every page except Focus. */
 .maker { margin-top: 3rem; border: 0; padding: 0; font-size: .95rem; color: var(--grey); }
 .maker summary { list-style: none; cursor: pointer; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; margin-left: -.7rem; font-size: 1.15rem; }
 .maker summary::-webkit-details-marker { display: none; }

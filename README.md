@@ -17,6 +17,7 @@ Tasks are stored in the browser you use, for that exact address. Another browser
 - `app/face.js`: the little face on "I'm stuck"
 - `app/chime.js`: sound and notification when time is up; `app/ticker.js`: steady clock in the background
 - `app/look.js`: dark, light or Calm; `app/calm.css`: Calm, the quiet look for sensory overload
+- `app/privacy.html`: privacy page, English and German
 - `app/pwa.js`, `app/sw.js`, `app/manifest.webmanifest`, `app/icons/`: installing and offline use
 - `app/neon-blocks.css`, `app/fonts/`: Neon Blocks template
 

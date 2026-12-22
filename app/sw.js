@@ -1,9 +1,9 @@
 /* Offline helper. It stores the app's own files below, never tasks.
    After changing any of them, run: node scripts/stamp.js */
 "use strict";
-const VERSION = "ea2eb940c317";
+const VERSION = "3c1959665139";
 const FILES = [
-  "index.html", "neon-blocks.css", "app.css", "calm.css",
+  "index.html", "privacy.html", "neon-blocks.css", "app.css", "calm.css",
   "look.js", "config.js", "logic.js", "watch.js", "face.js", "chime.js", "app.js", "ticker.js", "pwa.js",
   "fonts/SpaceGrotesk-Regular.ttf", "fonts/SpaceGrotesk-Medium.ttf", "fonts/SpaceGrotesk-Bold.ttf",
   "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
