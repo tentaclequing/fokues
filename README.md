@@ -1,0 +1,20 @@
+# Focuspocus
+
+A small personal task app: one task at a time, optionally linked to a long-term goal. The working name is set in `app/config.js`. Scope and build order: [SPEC.md](SPEC.md).
+
+## Start
+`bash ~/work/focuspocus/start.sh`, then open http://localhost:8137/. Only this computer can reach it.
+
+Tasks are stored in the browser you use, for that exact address. Another browser starts empty. Move data with Backup.
+
+## Files
+- `app/logic.js`: rules and data, no page code
+- `app/app.js`, `app/app.css`, `app/index.html`: the interface
+- `app/watch.js`: the sand watch, on the Focus page and in the small window
+- `app/neon-blocks.css`, `app/theme.js`, `app/fonts/`: Neon Blocks template (dark by default)
+
+No build step, no dependencies, no network requests.
+
+## Tests
+- `node --test tests/logic.test.js`
+- `PLAYWRIGHT=/path/to/playwright-core node tests/browser.test.js` (needs Google Chrome)

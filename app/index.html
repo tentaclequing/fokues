@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-key="focuspocus.theme" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Tasks</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="neon-blocks.css">
+<link rel="stylesheet" href="app.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="#tasks" data-app-name></a><nav aria-label="Pages"><a href="#tasks">Tasks</a><a href="#goals">Goals</a><a href="#backup">Backup</a></nav><button type="button" id="theme" class="theme" hidden data-to-dark="Switch to dark mode" data-to-light="Switch to light mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></button></header>
+<main id="main" tabindex="-1">
+<noscript><p>This app needs JavaScript. It runs only on this device.</p></noscript>
+
+<section id="view-tasks" hidden>
+<div class="row ends"><h1 class="small" tabindex="-1"><span class="hl">Today</span></h1><button type="button" class="btn main" id="go-focus">Focus</button></div>
+<p class="note" id="totals"></p>
+<form class="add" id="add-today"><label class="offscreen" for="new-today">New task for today</label><input type="text" id="new-today" maxlength="300" autocomplete="off" placeholder="Add a task"><button class="btn">Add</button></form>
+<ul class="tasks" id="list-today" aria-label="Today"></ul>
+<p class="note" id="empty-today">Nothing here yet.</p>
+<button type="button" class="btn quiet" id="goals-first">Goal tasks first</button>
+<details id="later"><summary>Later <span class="count" id="count-later"></span></summary>
+<form class="add" id="add-later"><label class="offscreen" for="new-later">New task for later</label><input type="text" id="new-later" maxlength="300" autocomplete="off" placeholder="Add a task for later"><button class="btn">Add</button></form>
+<ul class="tasks" id="list-later" aria-label="Later"></ul></details>
+<details id="done"><summary>Done <span class="count" id="count-done"></span></summary>
+<ul class="tasks" id="list-done" aria-label="Done"></ul><button type="button" class="btn quiet" id="clear-done">Clear done tasks</button></details>
+</section>
+
+<section id="view-goals" hidden>
+<h1 class="small" tabindex="-1"><span class="hl">Goals</span></h1>
+<p class="note">What you are working towards. Open a task to link it to a goal.</p>
+<form class="add" id="add-goal"><label class="offscreen" for="new-goal">New goal</label><input type="text" id="new-goal" maxlength="80" autocomplete="off" placeholder="Add a goal"><label class="offscreen" for="new-color">Colour of the new goal</label><input type="color" id="new-color" value="#dcff3e"><button class="btn">Add</button></form>
+<ul class="tasks" id="list-goals" aria-label="Goals"></ul>
+</section>
+
+<section id="view-backup" hidden>
+<h1 class="small" tabindex="-1"><span class="hl">Backup</span></h1>
+<p class="lead">Your tasks and goals are stored in this browser, on this device. Clearing the browser's site data deletes them.</p>
+<div class="row"><button type="button" class="btn main" id="export">Save a backup file</button><label class="btn filebtn">Load a backup file<input class="offscreen" type="file" id="import" accept="application/json,.json"></label></div>
+<p class="note">Loading a file replaces what is here now. You can undo it straight after.</p>
+</section>
+
+<section id="view-focus" hidden></section>
+</main>
+<div class="status" id="status" role="status"></div>
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script src="watch.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

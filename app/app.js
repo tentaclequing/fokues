@@ -1,0 +1,344 @@
+(function () {
+  "use strict";
+  var L = window.Logic, KEY = "focuspocus.data", TICK = "focuspocus.tick";
+  var state, openId = null, floatWin = null, undoState = null, dragId = null, lastBeat = 0, watch = null, stage = null;
+  var SHOWTIME = "focuspocus.showtime", showTime = false;
+  try { showTime = localStorage.getItem(SHOWTIME) === "yes"; } catch (e) { /* starts hidden */ }
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Builds an element. Text always goes in as text, never as HTML. */
+  function h(tag, props) {
+    var e = document.createElement(tag), kids = [].slice.call(arguments, 2);
+    Object.keys(props || {}).forEach(function (k) {
+      var v = props[k];
+      if (k.slice(0, 2) === "on") { e.addEventListener(k.slice(2), v); }
+      else if (k === "class") { e.className = v; }
+      else if (k in e && k !== "list") { e[k] = v; }
+      else if (v !== null && v !== false) { e.setAttribute(k, v); }
+    });
+    kids.forEach(function (c) { if (c) { e.append(c); } });
+    return e;
+  }
+  function swatch(c) { var s = h("span", { class: "swatch", "aria-hidden": "true" }); s.style.backgroundColor = c; return s; }
+
+  /* Storage */
+  function load() {
+    var raw = null;
+    try {
+      raw = localStorage.getItem(KEY);
+      state = raw ? L.normalise(JSON.parse(raw)) : L.empty();
+    } catch (e) {
+      state = L.empty();
+      if (raw) {
+        try { localStorage.setItem(KEY + ".damaged", raw); } catch (e2) { /* nothing more to do */ }
+        say("Your saved tasks could not be read. A copy was kept in this browser.");
+      } else { say("This browser does not allow saving. Tasks will be lost when you close the page."); }
+    }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch (e) { say("Could not save. The browser's storage is full or switched off."); return false; }
+  }
+  function beat(now) { lastBeat = now; try { localStorage.setItem(TICK, String(now)); } catch (e) { /* save() reports this */ } }
+  function lastTick() { try { return Math.max(lastBeat, Number(localStorage.getItem(TICK)) || 0); } catch (e) { return lastBeat; } }
+
+  function say(message, canUndo) {
+    var box = $("status");
+    box.replaceChildren(h("span", { textContent: message }));
+    if (canUndo) {
+      box.append(h("button", { type: "button", textContent: "Undo", onclick: function () {
+        state = undoState; undoState = null; save(); hush(); render(); headingFocus();
+      } }));
+    }
+    box.append(h("button", { type: "button", textContent: "Close", onclick: function () { hush(); headingFocus(); } }));
+  }
+  function hush() { $("status").replaceChildren(); }
+  /* Runs a change, saves and redraws. With a message, the change can be undone. */
+  function act(change, message) {
+    var before = message ? L.clone(state) : null;
+    hush();
+    change();
+    if (save() && message) { undoState = before; say(message, true); }
+    render();
+  }
+
+  /* Tasks */
+  function metaParts(t) {
+    var g = L.goal(state, t.goalId), out = [];
+    if (g) { out.push(h("span", { class: "goal" }, swatch(g.color), h("span", { textContent: g.name }))); }
+    if (t.minutes) { out.push(h("span", { textContent: L.duration(t.minutes) })); }
+    return out;
+  }
+  function taskRow(t) {
+    var isOpen = openId === t.id, title = h("span", { class: "title", textContent: t.title }), meta = h("span", { class: "meta" });
+    meta.append.apply(meta, metaParts(t));
+    var tick = h("button", { type: "button", class: "tick" + (t.done ? " on" : ""), "data-f": "tick-" + t.id, textContent: t.done ? "\u2713" : "", "aria-label": (t.done ? "Not done: " : "Done: ") + t.title, onclick: function () {
+      if (t.done) { act(function () { L.setDone(state, t.id, false, Date.now()); }); headingFocus(); }
+      else { if (openId === t.id) { openId = null; } act(function () { L.setDone(state, t.id, true, Date.now()); }, "Done: " + t.title); headingFocus(); }
+    } });
+    var li = h("li", { class: "task" + (t.done ? " isdone" : "") });
+    if (t.done) { li.append(h("div", { class: "line" }, tick, h("div", { class: "open-task" }, title, meta))); return li; }
+    var opener = h("button", { type: "button", class: "open-task", "data-f": "open-" + t.id, "aria-expanded": String(isOpen), onclick: function () { openId = isOpen ? null : t.id; render(); } }, title, meta);
+    li.append(h("div", { class: "line" }, tick, opener));
+    if (isOpen) {
+      li.append(editor(t, function () { title.textContent = t.title; tick.setAttribute("aria-label", "Done: " + t.title); meta.replaceChildren.apply(meta, metaParts(t)); drawTotals(); drawGoalsFirst(); }));
+    } else { dragging(li, t); }
+    return li;
+  }
+  /* Edits save while typing and update the row in place. Saving on leaving the field would shift
+     the page between press and release, and the next click would miss. */
+  function editor(t, refresh) {
+    var id = t.id;
+    function edit(change) { L.editTask(state, id, change); save(); refresh(); }
+    var titleIn = h("input", { type: "text", id: "t-" + id, value: t.title, maxLength: 300, oninput: function () { edit({ title: titleIn.value }); }, onchange: function () { titleIn.value = t.title; } });
+    var minIn = h("input", { type: "number", id: "m-" + id, min: "1", max: "1440", inputMode: "numeric", value: t.minutes || "", oninput: function () { edit({ minutes: minIn.value }); }, onchange: function () { minIn.value = t.minutes || ""; } });
+    var noteIn = h("textarea", { id: "n-" + id, maxLength: 5000, value: t.note, oninput: function () { edit({ note: noteIn.value }); } });
+    var chips = h("div", { class: "chips", role: "group", "aria-label": "Goal" });
+    state.goals.forEach(function (g) {
+      chips.append(h("button", { type: "button", class: "chip", "aria-pressed": String(t.goalId === g.id), onclick: function (e) {
+        var on = t.goalId !== g.id;
+        edit({ goalId: on ? g.id : null });
+        chips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+        e.currentTarget.setAttribute("aria-pressed", String(on));
+      } }, swatch(g.color), g.name));
+    });
+    function btn(label, key, run) { return h("button", { type: "button", class: "btn", "data-f": key + "-" + id, textContent: label, onclick: run }); }
+    var other = t.list === "today" ? "later" : "today";
+    return h("div", { class: "edit" },
+      h("div", { class: "field" }, h("label", { htmlFor: "t-" + id, textContent: "Task" }), titleIn),
+      state.goals.length ? h("div", { class: "field" }, h("strong", { textContent: "Goal" }), chips) : null,
+      h("div", { class: "field" }, h("label", { htmlFor: "m-" + id, textContent: "Minutes" }), minIn),
+      h("div", { class: "field" }, h("label", { htmlFor: "n-" + id, textContent: "Note" }), noteIn),
+      h("div", { class: "row" },
+        btn("Move up", "up", function () { act(function () { L.move(state, id, -1); }); }),
+        btn("Move down", "down", function () { act(function () { L.move(state, id, 1); }); }),
+        btn(other === "later" ? "Move to Later" : "Move to Today", "list", function () {
+          openId = null;
+          act(function () { L.place(state, id, other, null, Date.now()); }, "Moved to " + (other === "later" ? "Later" : "Today") + ": " + t.title);
+          headingFocus();
+        }),
+        btn("Delete", "del", function () { openId = null; act(function () { L.removeTask(state, id, Date.now()); }, "Deleted: " + t.title); headingFocus(); })));
+  }
+  function dragging(li, t) {
+    li.draggable = true;
+    li.addEventListener("dragstart", function (e) { dragId = t.id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", t.title); });
+    li.addEventListener("dragend", function () { dragId = null; li.classList.remove("over"); });
+    li.addEventListener("dragover", function (e) { if (dragId && dragId !== t.id) { e.preventDefault(); li.classList.add("over"); } });
+    li.addEventListener("dragleave", function () { li.classList.remove("over"); });
+    li.addEventListener("drop", function (e) {
+      if (!dragId) { return; }
+      e.preventDefault();
+      var moved = dragId; dragId = null;
+      act(function () { L.place(state, moved, t.list, t.id, Date.now()); });
+    });
+  }
+  function drawTotals() {
+    var now = Date.now(), sum = L.totals(state, now), n = L.open(state, "today").length, parts = [];
+    if (sum.minutes) { parts.push(L.duration(sum.minutes) + ", done by " + new Date(sum.end).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })); }
+    if (sum.minutes && sum.untimed) { parts.push(sum.untimed + " without a time"); }
+    $("totals").textContent = parts.join(" + ");
+        $("go-focus").hidden = !n;
+    $("go-focus").textContent = state.focus && state.focus.startedAt ? "Back to focus" : "Focus";
+  }
+  function drawGoalsFirst() { $("goals-first").hidden = L.goalsAreFirst(state, "today"); }
+  function drawTasks() {
+    ["today", "later"].forEach(function (list) { $("list-" + list).replaceChildren.apply($("list-" + list), L.open(state, list).map(taskRow)); });
+    var done = L.done(state);
+    $("list-done").replaceChildren.apply($("list-done"), done.map(taskRow));
+    $("empty-today").hidden = L.open(state, "today").length > 0;
+    $("count-later").textContent = L.open(state, "later").length || "";
+    $("count-done").textContent = done.length || "";
+    $("done").hidden = !done.length;
+    drawTotals();
+    drawGoalsFirst();
+  }
+
+  /* Goals */
+  function goalRow(g) {
+    var name = h("input", { type: "text", value: g.name, maxLength: 80, "aria-label": "Name of goal " + g.name, onchange: function () { L.editGoal(state, g.id, { name: name.value }); name.value = g.name; name.setAttribute("aria-label", "Name of goal " + g.name); col.setAttribute("aria-label", "Colour of " + g.name); del.setAttribute("aria-label", "Remove goal " + g.name); save(); } });
+    var col = h("input", { type: "color", value: g.color, "aria-label": "Colour of " + g.name, onchange: function () { L.editGoal(state, g.id, { color: col.value }); save(); } });
+    var del = h("button", { type: "button", class: "btn", textContent: "Remove", "aria-label": "Remove goal " + g.name, onclick: function () { act(function () { L.removeGoal(state, g.id); }, "Removed goal: " + g.name + ". Its tasks are still here."); headingFocus(); } });
+    return h("li", { class: "task goalrow" }, col, name, del);
+  }
+
+  /* Focus: the sand watch on the page and the one in the small window show the same timer */
+  function timeParts(now) {
+    var t = L.find(state, state.focus.taskId), used = L.spent(state, t.id, now), total = (t.minutes || 0) * 60000;
+    var p = { t: t, used: used, running: !!state.focus.startedAt, over: !!total && used >= total, left: total ? Math.max(0, 1 - used / total) : 1, extra: total ? Math.max(0, used / total - 1) : 0 };
+    p.clock = L.clock(!total ? used : p.over ? used - total : Math.ceil((total - used) / 1000) * 1000);
+    p.label = !total ? "so far" : (p.over ? "over " : "left of ") + L.duration(t.minutes);
+    p.about = L.duration(!total ? Math.floor(used / 60000) : p.over ? Math.floor((used - total) / 60000) : Math.ceil((total - used) / 60000)) + " " + p.label;
+    return p;
+  }
+  function toggleRun() {
+    act(function () { var now = Date.now(); if (state.focus.startedAt) { L.pause(state, now); } else { beat(now); L.start(state, now); } });
+  }
+  function focusControls(p) {
+    var alone = L.open(state, "today").length < 2;
+    return h("div", { class: "row" },
+      h("button", { type: "button", class: "btn main", "data-f": "run", textContent: p.running ? "Pause" : "Start", onclick: toggleRun }),
+      h("button", { type: "button", class: "btn", "data-f": "done", textContent: "Done", onclick: function () {
+        act(function () { L.setDone(state, p.t.id, true, Date.now()); }, "Done: " + p.t.title);
+      } }),
+      alone ? null : h("button", { type: "button", class: "btn", "data-f": "skip", textContent: "Skip", onclick: function () { act(function () { L.skip(state, Date.now()); }); } }),
+      h("button", { type: "button", class: "btn", "data-f": "showtime", textContent: showTime ? "Hide time" : "Show time", onclick: function () {
+        showTime = !showTime;
+        try { localStorage.setItem(SHOWTIME, showTime ? "yes" : "no"); } catch (e) { /* lasts until the page closes */ }
+        render();
+      } }));
+  }
+  /* The watch is built once, so its movement carries on when the text under it is redrawn. */
+  function makeStage() {
+    var w = window.Watch(document, toggleRun, "watch"), info = h("div", { class: "stageinfo" });
+    return { el: h("div", { class: "stage" }, w.el, info), watch: w, info: info };
+  }
+  function drawFocus() {
+    var page = $("view-focus"), leave = h("a", { class: "btn quiet", href: "#tasks", "data-f": "leave", textContent: "Back to the list" });
+    if (!state.focus) {
+      page.replaceChildren(h("div", { class: "focusbox" }, h("h1", { tabIndex: -1 }, h("span", { class: "hl", textContent: "All done" })), h("p", { class: "lead", textContent: "Nothing left in Today." }), leave));
+      return;
+    }
+    stage = stage || makeStage();
+    if (!page.contains(stage.el)) { page.replaceChildren(stage.el); }
+    var p = timeParts(Date.now()), g = L.goal(state, p.t.goalId), kids = [
+      showTime ? h("p", { class: "time", role: "timer" }, h("span", { "data-clock": "" }), h("small", { "data-label": "" })) : null,
+      h("h1", { tabIndex: -1, textContent: p.t.title }),
+      g ? h("p", { class: "goal" }, swatch(g.color), h("span", { textContent: "Goal: " + g.name })) : null,
+      p.t.note ? h("p", { class: "focusnote", textContent: p.t.note }) : null,
+      focusControls(p),
+      h("div", { class: "row" }, matchMedia("(hover: hover)").matches ? h("button", { type: "button", class: "btn quiet", "data-f": "float", textContent: floatWin ? "Close small window" : "Small window", onclick: toggleFloat }) : null, leave)];
+    stage.info.replaceChildren.apply(stage.info, kids.filter(Boolean));
+    paintFocus(p);
+  }
+  function watchState(p) {
+    return { left: p.left, extra: p.extra, running: p.running, started: p.used > 0, name: (p.running ? "Pause" : "Start") + ": " + p.t.title + ", " + p.about };
+  }
+  function paintFocus(p) {
+    if (!stage) { return; }
+    var c = stage.info.querySelector("[data-clock]");
+    stage.watch.update(watchState(p));
+    if (c) { c.textContent = p.clock; stage.info.querySelector("[data-label]").textContent = p.label; }
+  }
+  function drawFloat() {
+    if (!floatWin) { return; }
+    if (!state.focus) { floatWin.close(); return; }
+    paintFloat(timeParts(Date.now()));
+    floatWin.document.title = L.find(state, state.focus.taskId).title;
+  }
+  function paintFloat(p) {
+    if (!floatWin) { return; }
+    watch.update(Object.assign(watchState(p), { clock: (p.over ? "+" : "") + p.clock, what: p.t.title }));
+  }
+  /* Chromium browsers can keep this window on top. Elsewhere it is an ordinary small window. */
+  async function toggleFloat() {
+    if (floatWin) { floatWin.close(); return; }
+    var w = null, size = { width: 240, height: 340 };
+    try { if (window.documentPictureInPicture) { w = await window.documentPictureInPicture.requestWindow(size); } } catch (e) { w = null; }
+    if (!w) { w = window.open("", "focuspocus-small", "popup,width=" + size.width + ",height=" + size.height); }
+    if (!w) { say("The browser blocked the small window. Allow pop-ups for this page and try again."); return; }
+    w.document.documentElement.lang = "en";
+    w.document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme"));
+    w.document.head.replaceChildren();
+    ["neon-blocks.css", "app.css"].forEach(function (f) { w.document.head.append(h("link", { rel: "stylesheet", href: new URL(f, location.href).href })); });
+    w.document.body.className = "float";
+    watch = window.Watch(w.document, toggleRun);
+    w.document.body.replaceChildren(watch.el);
+    floatWin = w;
+    /* Its own clock: browsers slow down timers of a tab in the background. */
+    w.setInterval(tickTime, 1000);
+    w.addEventListener("pagehide", function () { if (floatWin === w) { floatWin = null; if (view() === "focus") { render(); } } });
+    render();
+  }
+  function tickTime() {
+    var now = Date.now();
+    if (state.focus && state.focus.startedAt) {
+      if (L.recover(state, lastTick(), now)) { save(); render(); say("The timer was paused while the app was closed or asleep."); return; }
+      if (now - lastBeat > 10000) { beat(now); }
+      var p = timeParts(now);
+      paintFocus(p);
+      paintFloat(p);
+    }
+    if (view() === "tasks") { drawTotals(); }
+    title();
+  }
+
+  /* Pages */
+  function view() { var v = location.hash.slice(1); return ["goals", "backup", "focus"].indexOf(v) >= 0 ? v : "tasks"; }
+  function title() {
+    var v = view(), name = { tasks: "Tasks", goals: "Goals", backup: "Backup", focus: "Focus" }[v];
+    var running = state.focus && state.focus.startedAt, p = running ? timeParts(Date.now()) : null;
+    document.title = (p ? (showTime ? p.clock + " " : "") + p.t.title : name) + " | " + window.APP_NAME;
+  }
+  function headingFocus() { var x = document.querySelector("#view-" + view() + " h1"); if (x) { x.focus({ preventScroll: true }); } }
+  function keepFocus(doc, draw) {
+    var key = doc.activeElement && doc.activeElement.getAttribute("data-f");
+    draw();
+    if (key) {
+      var e = [].find.call(doc.querySelectorAll("[data-f]"), function (x) { return x.getAttribute("data-f") === key; });
+      if (e) { e.focus(); } else if (doc === document) { headingFocus(); }
+    }
+  }
+  function render() {
+    var v = view();
+    keepFocus(document, function () {
+      ["tasks", "goals", "backup", "focus"].forEach(function (n) { $("view-" + n).hidden = n !== v; });
+      document.body.classList.toggle("focusing", v === "focus");
+      document.querySelectorAll(".top nav a").forEach(function (a) { if (a.hash === "#" + v) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); } });
+      if (v === "tasks") { drawTasks(); }
+      if (v === "goals") { $("list-goals").replaceChildren.apply($("list-goals"), state.goals.map(goalRow)); }
+      if (v === "focus") { drawFocus(); }
+    });
+    drawFloat();
+    title();
+  }
+  function show() {
+    if (view() === "focus" && !state.focus) { L.openFocus(state); save(); }
+    render();
+    headingFocus();
+    scrollTo(0, 0);
+  }
+
+  function onAdd(form, input, add) {
+    $(form).addEventListener("submit", function (e) {
+      e.preventDefault();
+      if ($(input).value.trim()) { act(function () { add($(input).value); }); $(input).value = ""; }
+      $(input).focus();
+    });
+  }
+  onAdd("add-today", "new-today", function (v) { L.addTask(state, v, "today"); });
+  onAdd("add-later", "new-later", function (v) { L.addTask(state, v, "later"); });
+  onAdd("add-goal", "new-goal", function (v) { L.addGoal(state, v, $("new-color").value); });
+  $("go-focus").addEventListener("click", function () { location.hash = "focus"; });
+  $("goals-first").addEventListener("click", function () { act(function () { L.goalsFirst(state, "today"); }, "Goal tasks moved to the top."); headingFocus(); });
+  $("clear-done").addEventListener("click", function () { act(function () { L.clearDone(state); }, "Cleared done tasks."); headingFocus(); });
+  $("export").addEventListener("click", function () {
+    var copy = L.clone(state), d = new Date();
+    copy.focus = null;
+    copy.tasks.forEach(function (t) { t.spentMs = L.spent(state, t.id, d.getTime()); });
+    var url = URL.createObjectURL(new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" }));
+    var day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    h("a", { href: url, download: window.APP_NAME.toLowerCase() + "-" + day + ".json" }).click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  });
+  $("import").addEventListener("change", async function (e) {
+    var file = e.target.files[0], next;
+    e.target.value = "";
+    if (!file) { return; }
+    try { next = L.normalise(JSON.parse(await file.text())); next.focus = null; }
+    catch (err) { say("That file is not a backup from this app. Nothing was changed."); return; }
+    openId = null;
+    act(function () { state = next; }, "Backup loaded: " + next.tasks.length + " tasks, " + next.goals.length + " goals.");
+  });
+  document.querySelector(".skip").addEventListener("click", function (e) { e.preventDefault(); $("main").focus(); });
+  addEventListener("hashchange", show);
+  addEventListener("storage", function (e) { if (e.key === KEY) { undoState = null; hush(); load(); render(); } });
+  addEventListener("pagehide", function () { if (state.focus && state.focus.startedAt) { beat(Date.now()); } if (floatWin) { floatWin.close(); } });
+  addEventListener("visibilitychange", tickTime);
+
+  document.querySelectorAll("[data-app-name]").forEach(function (e) { e.textContent = window.APP_NAME; });
+  load();
+  if (L.recover(state, lastTick(), Date.now())) { save(); say("The timer was paused while the app was closed or asleep."); }
+  if (view() === "focus" && !state.focus) { L.openFocus(state); save(); }
+  render();
+  setInterval(tickTime, 1000);
+})();

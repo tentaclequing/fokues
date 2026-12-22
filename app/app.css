@@ -1,0 +1,102 @@
+/* Additions to Neon Blocks for this app. */
+main { max-width: 44rem; padding-bottom: 9rem; }
+[hidden] { display: none !important; }
+section > * + * { margin-top: 1rem; }
+.top [aria-current] { background: var(--lime); color: var(--black); padding: .35rem .6rem; font-weight: 700; }
+.add { display: flex; gap: .6rem; }
+.add input[type=text] { flex: 1; min-width: 0; margin: 0; }
+.add .btn { flex: none; }
+input[type=color] { width: 3.25rem; height: 3rem; flex: none; border: var(--line); background: var(--surface); padding: .25rem; cursor: pointer; }
+input[type=number], textarea { font: inherit; border: var(--line); background: var(--surface); color: var(--ink); padding: .7rem .8rem; margin-top: .5rem; min-height: 3rem; }
+input[type=number] { width: 8rem; }
+textarea { width: 100%; min-height: 6rem; resize: vertical; display: block; }
+::placeholder { color: var(--grey); opacity: 1; }
+.tasks { list-style: none; }
+.tasks:empty { display: none; }
+.task { background: var(--surface); border: var(--line); }
+.task + .task { margin-top: .6rem; }
+.task.over { border-top: 8px solid var(--pink); }
+.line { display: flex; align-items: stretch; min-height: 3.25rem; }
+.tick { flex: none; width: 3.25rem; font: inherit; font-weight: 700; background: none; color: inherit; border: 0; border-right: var(--line); cursor: pointer; }
+.tick:hover, .tick.on { background: var(--green); color: var(--black); }
+.open-task { flex: 1; min-width: 0; font: inherit; font-weight: 700; text-align: left; background: none; color: inherit; border: 0; padding: .6rem .9rem; cursor: pointer; display: flex; flex-wrap: wrap; gap: .1rem 1rem; justify-content: space-between; align-items: center; }
+.open-task:hover .title { text-decoration: underline; text-underline-offset: 4px; }
+.title { overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: .2rem .9rem; font-size: .925rem; font-weight: 500; color: var(--grey); }
+.goal { display: inline-flex; align-items: center; gap: .4rem; overflow-wrap: anywhere; }
+.swatch { flex: none; width: .95rem; height: .95rem; border: 2px solid var(--ink); }
+.isdone .title { text-decoration: line-through; color: var(--grey); }
+.edit { border-top: var(--line); padding: 1rem; }
+.edit > * + * { margin-top: 1rem; }
+.edit .btn { padding: .45rem .8rem; }
+.goalrow { display: flex; gap: .6rem; padding: .6rem; align-items: center; }
+.goalrow input[type=text] { margin: 0; flex: 1; min-width: 0; }
+details { border-top: var(--line); padding-top: .5rem; margin-top: 2rem !important; }
+details > * + * { margin-top: 1rem; }
+summary { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: .6rem .2rem; cursor: pointer; }
+.count { color: var(--grey); }
+.chip .swatch { margin-right: .45rem; display: inline-block; vertical-align: -.1em; }
+.focusbox > * + * { margin-top: 1.5rem; }
+/* Focus: the sand watch, the task under it, and one row of buttons */
+.focusing main { max-width: 56rem; }
+.stage { min-height: 92vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; text-align: center; }
+.stage .watch { padding: .5rem; }
+.stage .watch svg { height: clamp(12rem, 50vh, 32rem); margin: 0; }
+.stageinfo { width: 100%; }
+.stageinfo > * + * { margin-top: 1.25rem; }
+.stage .row { justify-content: center; }
+.stage h1 { font-size: clamp(1.6rem, 4.5vw, 2.8rem); text-transform: none; line-height: 1.2; overflow-wrap: anywhere; text-wrap: balance; }
+.time { font-size: clamp(2.6rem, 9vw, 4rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.time small { display: block; font-size: 1.05rem; font-weight: 500; line-height: 1.5; color: var(--grey); }
+.focusnote { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 40rem; margin-inline: auto; color: var(--grey); }
+.status { z-index: 3; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.status:empty { display: none; }
+.status button { font: inherit; font-weight: 700; background: none; color: inherit; border: 0; text-decoration: underline; min-height: 2rem; cursor: pointer; }
+body.focusing .top, body.focusing .skip { display: none; }
+/* Small window: the sand watch, the numbers and one line with the task. The whole watch is one button. */
+body.float { overflow: hidden; height: 100vh; display: flex; align-items: center; justify-content: center; }
+.watch { --name: clamp(.9rem, 5vh, 1.6rem); background: none; border: 0; padding: .4rem .8rem; color: var(--ink); --size: clamp(1.4rem, min(11vh, 18vw), 5rem); font: 700 var(--size)/1.2 "Space Grotesk", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+.watch:focus-visible { outline-offset: -4px; box-shadow: none; }
+.watch svg { display: block; margin: 0 auto .4rem; height: calc(100vh - 1.2 * var(--size) - 1.3 * var(--name) - 1.6rem); min-height: 5rem; max-width: 100%; }
+.watch span { display: block; }
+.watch span:empty { display: none; }
+.watch .what { font-size: var(--name); line-height: 1.3; max-width: calc(100vw - 1.6rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.watch:not(.running) .clock { color: var(--grey); }
+.fall { stroke-dasharray: 0 12; animation: fall .7s linear infinite; visibility: hidden; }
+.running:not(.empty) .fall { visibility: visible; }
+.sway { animation: sway 3s linear infinite paused; }
+.running .sway { animation-play-state: running; }
+.blink { transform-origin: 100px 188px; animation: blink 5s infinite; }
+.asleep, .smile, .resting .awake, .resting .ooh, .empty .ooh { display: none; }
+.resting .asleep, .empty:not(.resting) .smile { display: inline; }
+@keyframes fall { to { stroke-dashoffset: -12; } }
+@keyframes sway { to { transform: translateX(-60px); } }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: no-preference) { .running .sandtop, .running .bottom { transition: transform 1s linear; } }
+@media (prefers-reduced-motion: reduce) { .sway, .fall, .blink { animation: none; } }
+/* Over time: water rises and the face goes diving */
+.asleep { stroke: #fff; }
+.sea, .low, .high, .gear, .snore { display: none; }
+.wet .sea, .diving .gear { display: inline; }
+.wet .sea .sway { animation-play-state: paused; }
+.wet.running .sea .sway { animation-play-state: running; }
+.face { transform-origin: 0 0; }
+.diving .face { transform: translate(94px, 193px) scale(.74) translate(-100px, -197px); }
+.diving .asleep { stroke: #111; }
+.running.diving .low, .running.deep .high { display: inline; }
+.low circle { animation: low 2.6s ease-in infinite; }
+.high circle { animation: high 3.6s linear infinite; }
+.low circle:nth-child(2), .high circle:nth-child(2) { animation-delay: -1.2s; }
+.low circle:nth-child(3), .high circle:nth-child(3) { animation-delay: -2.1s; }
+@keyframes low { 0% { transform: none; opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateY(calc(-1 * var(--low, 0px))); opacity: 0; } }
+@keyframes high { 0% { transform: none; opacity: 0; } 8% { opacity: 1; } 35% { transform: translate(-33px, -27px); } 90% { opacity: 1; } 100% { transform: translate(-33px, calc(-1 * var(--high, 27px))); opacity: 0; } }
+.resting.diving .snore { display: inline; transform-origin: 100px 207px; animation: snore 4s ease-in-out infinite; }
+@keyframes snore { 0%, 100% { transform: scale(.3); } 50% { transform: scale(1); } }
+.diving .look { animation: around 7s ease-in-out infinite; }
+.resting .look { animation: none; }
+@keyframes around { 0%, 20%, 100% { translate: 0 0; } 30%, 45% { translate: -5px 2px; } 60%, 80% { translate: 5px -3px; } }
+@media (prefers-reduced-motion: no-preference) { .face { transition: transform .6s; } .running .water { transition: transform 1s linear; } }
+@media (prefers-reduced-motion: reduce) { .low circle, .high circle, .snore, .diving .look { animation: none !important; } .low, .high { display: none !important; } }
+@media (max-width: 40rem) { .status:not(:empty) { right: 1rem; } }
+@media (prefers-reduced-motion: no-preference) { .hl { transition: transform .2s; } .hl:hover { transform: rotate(1.2deg); } }
+#totals { min-height: 1.5em; }

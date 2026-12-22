@@ -1,0 +1,7 @@
+# Private working notes, kept on this computer only
+MEMORY.md
+
+# Backups saved from the app hold personal tasks
+focuspocus-*.json
+
+node_modules/
