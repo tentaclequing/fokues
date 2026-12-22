@@ -90,3 +90,5 @@
 [data-calm] :is(.sway, .fall, .low circle, .high circle, .blink, .look, .hello, .happy .eyes, .snore) { animation: none !important; }
 [data-calm] :is(.fall, .low, .high, .snore) { display: none !important; }
 [data-calm] :is(.face, .shine, .brows) { transition: none; }
+
+[data-calm] .maker summary span { filter: grayscale(1); }

@@ -18,6 +18,14 @@ section > * + * { margin-top: 1rem; }
 .lookcard small { display: block; font-size: .95rem; color: var(--grey); }
 .legal { display: flex; gap: 1.5rem; margin-top: 3rem; font-size: .95rem; }
 .legal a { color: var(--grey); padding: .4rem 0; }
+/* Who made it: a tiny octopus at the end of every page except Focus. */
+.maker { margin-top: 3rem; border: 0; padding: 0; font-size: .95rem; color: var(--grey); }
+.maker summary { list-style: none; cursor: pointer; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; margin-left: -.7rem; font-size: 1.15rem; }
+.maker summary::-webkit-details-marker { display: none; }
+.maker p { margin: .3rem 0; max-width: 34rem; }
+.maker p + p { display: flex; gap: 1.5rem; }
+.maker a { color: inherit; padding: .3rem 0; }
+main:has(#view-focus:not([hidden])) footer { display: none; }
 .settings { border: var(--line); background: var(--surface); padding: .5rem 1rem; }
 .setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .4rem 0; }
 .setting .choice { flex: 1 1 14rem; font-weight: 700; }
