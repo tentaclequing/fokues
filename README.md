@@ -2,7 +2,10 @@
 
 A small personal task app: one task at a time, optionally linked to a long-term goal. Written in small letters; "fokues" in folders, file names and web addresses. The name is set in `app/config.js`. Scope and build order: [SPEC.md](SPEC.md).
 
-## Start
+## Use it
+Open https://tentaclequing.github.io/fokues/ and, if you like, install it from there. Every push to `main` publishes the `app/` folder.
+
+## Start it on your own computer
 `bash ~/work/fokues/start.sh`, then open http://localhost:8137/. Only this computer can reach it.
 
 Tasks are stored in the browser you use, for that exact address. Another browser starts empty. Move data with Backup.

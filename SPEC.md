@@ -46,6 +46,13 @@ One web app for computer and phone, installable on the home screen and usable of
 5. Sync between computer and phone, after a security review
 6. Own model
 
+## Ideas to work out
+**Pomodoro timer**, and above all a reverse one for when people are really stuck:
+- Pomodoro: work for 25 minutes, then take a 5 minute break
+- Reverse: work for 5 minutes, then take a 25 minute break
+- Name of the reverse one: "domoporo" (favourite so far), "pomoreverso" or "arriabbata"
+- Open: how and where to show it, and how people start it
+
 ## Decide later
 - Where sync runs
 - Floating window: test whether it stays on top in the user's browser

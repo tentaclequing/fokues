@@ -408,6 +408,7 @@
   /* Shown until the user closes it once with "Got it". */
   function hint() {
     var KEY_HINT = "focuspocus.tophint";
+    if (!/Linux/.test(navigator.userAgent)) { return; } /* Windows and Mac keep the window on top by themselves */
     try { if (localStorage.getItem(KEY_HINT) === "seen") { return; } } catch (e) { return; }
     say("Focus window hidden behind others? Click it, press Alt+Space and choose \"Always on Top\".");
     var ok = $("status").lastChild;
