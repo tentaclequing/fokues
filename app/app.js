@@ -142,7 +142,13 @@
     stuck.q += 1; stuck.draft = ""; render(); focusOn("answer", stuck.inFloat);
   }
   function isStuck(t, inFloat) { return !!stuck && stuck.taskId === t.id && stuck.inFloat === !!inFloat; }
-  function stuckButton(t, inFloat) { return h("button", { type: "button", class: "btn stuck", "data-f": "stuck", onclick: function () { openStuck(t, inFloat); } }, window.Face(), h("span", { textContent: "I'm stuck" })); }
+  var STUCK_TIP = "Let foküs walk you through each sub step you need to accomplish your task";
+  /* Escape hides the tooltip until the pointer or focus comes back. */
+  function stuckButton(t, inFloat) {
+    var b = h("button", { type: "button", class: "btn stuck", "data-f": "stuck", "aria-label": "I'm stuck", "aria-description": STUCK_TIP, "data-tip": STUCK_TIP, onclick: function () { openStuck(t, inFloat); }, onkeydown: function (e) { if (e.key === "Escape") { b.classList.add("notip"); } } }, window.Face(), h("span", { textContent: "I'm stuck" }));
+    ["mouseleave", "blur"].forEach(function (n) { b.addEventListener(n, function () { b.classList.remove("notip"); }); });
+    return b;
+  }
   function stuckPanel(t) {
     var last = stuck.q === QUESTIONS.length - 1, face = window.Face(stuck.mood);
     stuck.mood = "";

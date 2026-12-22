@@ -1,9 +1,9 @@
 /* Offline helper. It stores the app's own files below, never tasks.
    After changing any of them, run: node scripts/stamp.js */
 "use strict";
-const VERSION = "770230616731";
+const VERSION = "d06f1e76fd8d";
 const FILES = [
-  "index.html", "privacy.html", "neon-blocks.css", "app.css", "calm.css",
+  "index.html", "privacy.html", "de/privacy/index.html", "neon-blocks.css", "app.css", "calm.css",
   "look.js", "config.js", "logic.js", "watch.js", "face.js", "chime.js", "app.js", "ticker.js", "pwa.js",
   "fonts/SpaceGrotesk-Regular.ttf", "fonts/SpaceGrotesk-Medium.ttf", "fonts/SpaceGrotesk-Bold.ttf",
   "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
@@ -42,6 +42,6 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || !u.href.startsWith(self.registration.scope)) { return; }
   u.search = ""; u.hash = "";
-  const wanted = u.href === self.registration.scope ? url("index.html") : u.href;
+  const wanted = u.href.endsWith("/") ? u.href + "index.html" : u.href;
   e.respondWith(caches.open(CACHE).then((c) => c.match(wanted)).then((hit) => hit || fetch(e.request)));
 });

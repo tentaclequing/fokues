@@ -56,6 +56,7 @@
 /* I'm stuck: quiet, but it keeps its face */
 [data-calm] .btn.stuck.stuck, [data-calm] .question .face-mini { background: var(--quiet); color: var(--onaccent); }
 [data-calm] .btn.stuck.stuck { border-radius: 999px; }
+[data-calm] .btn.stuck::after { color: var(--ink); background: var(--raised); border-color: transparent; border-radius: .6rem; }
 [data-calm] .btn.stuck.stuck:hover { background: var(--quiet); }
 [data-calm] .face-mini [stroke="#ff8cc6"] { stroke: var(--quiet); }
 [data-calm] .ask { background: var(--surface); border: 0; }

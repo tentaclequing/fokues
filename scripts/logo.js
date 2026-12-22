@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 const [word, tab = { 4: "4", 12: "10" }[word]] = process.argv.slice(2);
-const file = (kind, n) => path.join(root, "logos", `${kind}-${n}.svg`), pages = ["index.html", "privacy.html"].map(f => path.join(root, "app", f));
+const file = (kind, n) => path.join(root, "logos", `${kind}-${n}.svg`), pages = ["index.html", "privacy.html", "de/privacy/index.html"].map(f => path.join(root, "app", f));
 if (!word || !/^\d+$/.test(word) || !/^\d+$/.test(tab) || !fs.existsSync(file("word", word)) || !fs.existsSync(file("tab", tab))) {
   console.error("Choose from: " + fs.readdirSync(path.join(root, "logos")).join(", ")); process.exit(1);
 }
