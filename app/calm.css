@@ -96,7 +96,7 @@
 /* The intro: only the sand is lavender, so the button below stays grey */
 [data-calm] .arrow { stroke: var(--edge); }
 [data-calm] .bulb .glow { fill: var(--hover); stroke: none; }
-[data-calm] body.hi #look-done { background: var(--raised); color: var(--ink); }
+[data-calm] body.hi #intro-done { background: var(--raised); color: var(--ink); }
 [data-calm] .robot .head { fill: var(--surface); stroke: var(--edge); }
 [data-calm] .robot :is(.ear, .lamp) { fill: var(--edge); }
 [data-calm] .robot .wire { stroke: var(--edge); }

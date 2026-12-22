@@ -512,7 +512,16 @@
     if (start) { $("go-focus").click(); }
   }
   /* The intro: the sand watch says hello above the choice of look. */
+  /* New means: nothing was ever saved here. Only this browser is asked, and it tells nobody. */
+  function isNew() {
+    if (state.tasks.length) { return false; }
+    try { return localStorage.getItem(KEY) === null; } catch (e) { return true; }
+  }
   function drawHello() {
+    var fresh = isNew();
+    document.querySelector("#intro h1 span").textContent = fresh ? "Hi there!" : "Welcome back!";
+    $("intro-lead").hidden = $("intro-start").hidden = !fresh;
+    $("intro-done").textContent = fresh ? "Add my first task" : "Back to my tasks";
     if ($("hello-watch").firstChild) { return; }
     var w = window.Watch(document, function () {}, "hello");
     w.update({ left: .62, extra: 0, running: true, started: true, beat: null, task: null, name: "" });
@@ -526,7 +535,7 @@
       document.body.classList.toggle("hi", v === "hello");
       document.body.classList.toggle("focusing", v === "focus");
       document.body.classList.toggle("first", (v === "hello" || v === "look") && first);
-      $("look-done").textContent = first ? "Continue" : "See Task List";
+      $("look-done").hidden = v === "hello"; $("intro-done").hidden = v !== "hello";
       document.querySelectorAll(".top nav a").forEach(function (a) { if (a.hash === "#" + v) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); } });
       if (v === "tasks") { drawTasks(); }
       if (v === "goals") { $("list-goals").replaceChildren.apply($("list-goals"), state.goals.map(goalRow)); }
@@ -559,6 +568,13 @@
   $("goals-first").addEventListener("click", function () { act(function () { L.goalsFirst(state, "today"); }, "Goal tasks moved to the top."); headingFocus(); });
   $("clear-done").addEventListener("click", function () { act(function () { L.clearDone(state); }, "Cleared done tasks."); headingFocus(); });
   $("look-done").addEventListener("click", function () { window.Look.set(window.Look.mode()); first = false; location.hash = "tasks"; });
+  $("intro-done").addEventListener("click", function () {
+    var fresh = isNew();
+    window.Look.set(window.Look.mode()); first = false;
+    /* Changes the page straight away, because phones only open the keyboard during the tap itself. */
+    history.pushState(null, "", "#tasks"); show();
+    if (fresh) { $("new-today").focus({ preventScroll: true }); }
+  });
   $("offer-add").addEventListener("click", function () { takeOffer(true, false); });
   $("offer-start").addEventListener("click", function () { takeOffer(true, true); });
   $("offer-no").addEventListener("click", function () { takeOffer(false, false); });
