@@ -469,7 +469,7 @@
   }
 
   /* Pages */
-  function view() { var v = location.hash.slice(1); return ["goals", "backup", "focus", "look", "hello"].indexOf(v) >= 0 ? v : "tasks"; }
+  function view() { var v = location.hash.slice(1).split("?")[0]; if (v === "add") { return L.readLink(location.hash).tasks.length ? "add" : "tasks"; } return ["goals", "backup", "focus", "look", "hello"].indexOf(v) >= 0 ? v : "tasks"; }
   function title() {
     var v = view(), name = { tasks: "Tasks", goals: "Goals", backup: "Backup", focus: "Focus", look: "Look" }[v];
     var running = state.focus && state.focus.startedAt, p = running ? timeParts(Date.now()) : null;
@@ -484,6 +484,33 @@
       if (e) { e.focus(); } else if (doc === document) { headingFocus(); }
     }
   }
+  /* Tasks from a link, for example made by the person's own AI agent. Only a click adds them. */
+  function drawOffer() {
+    var o = L.readLink(location.hash), n = o.tasks.length;
+    document.querySelector("#view-add h1 span").textContent = n === 1 ? "Add this?" : "Add these?";
+    $("offer-text").textContent = (n === 1 ? "This link has a task for you." : "This link has " + n + " tasks for you.") + " Nothing is added until you say so." + (o.more ? " It had more in it than fits, so the rest is left out." : "");
+    $("offer-list").replaceChildren.apply($("offer-list"), o.tasks.map(function (t) {
+      var meta = [t.list === "later" ? "Later" : "Today"].concat(t.minutes ? [L.duration(t.minutes)] : []);
+      return h("li", { class: "task offered" }, h("strong", { textContent: t.title }), h("span", { class: "note", textContent: meta.join(", ") }),
+        t.steps.length ? h.apply(null, ["ol", {}].concat(t.steps.map(function (x) { return h("li", { textContent: x }); }))) : null,
+        t.note ? h("p", { class: "offernote", textContent: t.note }) : null);
+    }));
+    $("offer-start").hidden = !o.start;
+    $("offer-add").classList.toggle("main", !o.start);
+  }
+  /* The link leaves the address bar, so a reload does not offer the same tasks again. */
+  function takeOffer(add, start) {
+    var o = L.readLink(location.hash), n = o.tasks.length, now = Date.now();
+    if (!n) { return; }
+    history.replaceState(null, "", "#tasks");
+    if (add) {
+      if (start) { beat(now); }
+      act(function () { L.addOffer(state, o, start, now); }, n === 1 ? "Added 1 task." : "Added " + n + " tasks.");
+      if (!start && o.tasks.some(function (t) { return t.list === "later"; })) { $("later").open = true; }
+    } else { hush(); }
+    show();
+    if (start) { $("go-focus").click(); }
+  }
   /* The intro: the sand watch says hello above the choice of look. */
   function drawHello() {
     if ($("hello-watch").firstChild) { return; }
@@ -494,8 +521,8 @@
   function render() {
     var v = view();
     keepFocus(document, function () {
-      ["tasks", "goals", "backup", "focus", "look"].forEach(function (n) { $("view-" + n).hidden = n !== v && !(n === "look" && v === "hello"); });
-      $("intro").hidden = v !== "hello"; $("look-title").hidden = v === "hello";
+      ["tasks", "goals", "backup", "focus", "look", "add"].forEach(function (n) { $("view-" + n).hidden = n !== v && !(n === "look" && v === "hello"); });
+      $("intro").hidden = v !== "hello"; $("agents").hidden = v !== "hello"; $("look-title").hidden = v === "hello";
       document.body.classList.toggle("hi", v === "hello");
       document.body.classList.toggle("focusing", v === "focus");
       document.body.classList.toggle("first", (v === "hello" || v === "look") && first);
@@ -506,6 +533,7 @@
       if (v === "focus") { drawFocus(); }
       if (v === "look" || v === "hello") { drawSettings(); }
       if (v === "hello") { drawHello(); }
+      if (v === "add") { drawOffer(); }
     });
     drawFloat();
     title();
@@ -531,6 +559,9 @@
   $("goals-first").addEventListener("click", function () { act(function () { L.goalsFirst(state, "today"); }, "Goal tasks moved to the top."); headingFocus(); });
   $("clear-done").addEventListener("click", function () { act(function () { L.clearDone(state); }, "Cleared done tasks."); headingFocus(); });
   $("look-done").addEventListener("click", function () { window.Look.set(window.Look.mode()); first = false; location.hash = "tasks"; });
+  $("offer-add").addEventListener("click", function () { takeOffer(true, false); });
+  $("offer-start").addEventListener("click", function () { takeOffer(true, true); });
+  $("offer-no").addEventListener("click", function () { takeOffer(false, false); });
   $("export").addEventListener("click", function () {
     var copy = L.clone(state), d = new Date();
     copy.focus = null;

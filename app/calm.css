@@ -97,3 +97,8 @@
 [data-calm] .arrow { stroke: var(--edge); }
 [data-calm] .bulb .glow { fill: var(--hover); stroke: none; }
 [data-calm] body.hi #look-done { background: var(--raised); color: var(--ink); }
+[data-calm] .robot .head { fill: var(--surface); stroke: var(--edge); }
+[data-calm] .robot :is(.ear, .lamp) { fill: var(--edge); }
+[data-calm] .robot .wire { stroke: var(--edge); }
+[data-calm] .robot .eye { fill: var(--ink); }
+[data-calm] .robot .mouth { stroke: var(--ink); }

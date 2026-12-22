@@ -63,6 +63,41 @@
     s.tasks.push(t);
     return t;
   }
+  /* Reads tasks from a link such as #add?task=Water%20plants&minutes=10. Nothing is added here: the person decides.
+     Invisible and direction-changing characters are removed, so what is shown is what gets added. */
+  var MAX_OFFER = 20;
+  function readLink(hash) {
+    var out = { tasks: [], start: false, more: false }, t = null;
+    function clean(v, max) { return text(v.replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, " "), max); }
+    function line(v) { return clean(v.replace(/\s+/g, " "), 300); }
+    if (hash.slice(0, 5) !== "#add?") { return out; }
+    new URLSearchParams(hash.slice(5)).forEach(function (v, k) {
+      if (k === "start") { out.start = v === "1"; return; }
+      if (k === "task") {
+        t = line(v) ? { title: line(v), list: "today", minutes: null, note: "", steps: [] } : null;
+        if (t && out.tasks.length < MAX_OFFER) { out.tasks.push(t); } else if (t) { out.more = true; }
+        return;
+      }
+      if (!t) { return; }
+      if (k === "minutes") { t.minutes = minutes(v); }
+      if (k === "note") { t.note = clean(v, 1000); }
+      if (k === "list") { t.list = v === "later" ? "later" : "today"; }
+      if (k === "step" && line(v)) { if (t.steps.length < MAX_OFFER) { t.steps.push(line(v)); } else { out.more = true; } }
+    });
+    out.start = out.start && out.tasks.some(function (x) { return x.list === "today"; });
+    return out;
+  }
+  /* Adds what the link offered. With start, the timer moves to the first new task for today. */
+  function addOffer(s, offer, start, now) {
+    var firstNew = null;
+    offer.tasks.forEach(function (x) {
+      var t = addTask(s, x.title, x.list);
+      editTask(s, t.id, { minutes: x.minutes, note: x.note });
+      x.steps.forEach(function (title) { addStep(s, t.id, title, null); });
+      if (!firstNew && t.list === "today") { firstNew = t; }
+    });
+    if (start && firstNew) { pause(s, now); s.focus = { taskId: firstNew.id, startedAt: now }; }
+  }
   function editTask(s, id, change) {
     var t = find(s, id);
     if (!t) { return; }
@@ -217,6 +252,6 @@
     return (h ? h + ":" + two(m) : String(m)) + ":" + two(sec % 60);
   }
 
-  var api = { empty: empty, clone: clone, normalise: normalise, find: find, goal: goal, open: open, done: done, addTask: addTask, editTask: editTask, removeTask: removeTask, place: place, move: move, goalsFirst: goalsFirst, goalsAreFirst: goalsAreFirst, setDone: setDone, clearDone: clearDone, currentStep: currentStep, addStep: addStep, editStep: editStep, removeStep: removeStep, moveStep: moveStep, addGoal: addGoal, editGoal: editGoal, removeGoal: removeGoal, spent: spent, pause: pause, openFocus: openFocus, start: start, skip: skip, recover: recover, totals: totals, duration: duration, clock: clock };
+  var api = { empty: empty, clone: clone, normalise: normalise, find: find, goal: goal, open: open, done: done, addTask: addTask, readLink: readLink, addOffer: addOffer, editTask: editTask, removeTask: removeTask, place: place, move: move, goalsFirst: goalsFirst, goalsAreFirst: goalsAreFirst, setDone: setDone, clearDone: clearDone, currentStep: currentStep, addStep: addStep, editStep: editStep, removeStep: removeStep, moveStep: moveStep, addGoal: addGoal, editGoal: editGoal, removeGoal: removeGoal, spent: spent, pause: pause, openFocus: openFocus, start: start, skip: skip, recover: recover, totals: totals, duration: duration, clock: clock };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.Logic = api; }
 })(this);

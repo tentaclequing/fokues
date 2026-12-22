@@ -1,7 +1,7 @@
 /* Offline helper. It stores the app's own files below, never tasks.
    After changing any of them, run: node scripts/stamp.js */
 "use strict";
-const VERSION = "fbae6262213b";
+const VERSION = "90b583e05340";
 const FILES = [
   "index.html", "privacy.html", "neon-blocks.css", "app.css", "calm.css",
   "look.js", "config.js", "logic.js", "watch.js", "face.js", "chime.js", "app.js", "ticker.js", "pwa.js",

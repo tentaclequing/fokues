@@ -81,6 +81,20 @@ test("backup survives a round trip; bad files are refused or cleaned", () => {
   assert.equal(c.tasks.length, 2); assert.notEqual(c.tasks[0].id, c.tasks[1].id); assert.equal(c.tasks[0].goalId, null); assert.equal(c.goals[0].color, "#dcff3e"); assert.equal(c.focus, null);
 });
 
+test("links offer tasks, within limits, and the examples in SKILL.md work", () => {
+  const o = L.readLink("#add?minutes=3&task=A%20%26%20B&minutes=25&step=one&step=%20&step=two&note=n%0Am&task=C&list=later&x=1&start=1");
+  assert.deepEqual(o, { tasks: [{ title: "A & B", list: "today", minutes: 25, note: "n\nm", steps: ["one", "two"] }, { title: "C", list: "later", minutes: null, note: "", steps: [] }], start: true, more: false });
+  for (const bad of ["", "#add", "#add?", "#add?task=", "#add?task=%20", "#tasks?task=A", "#add?step=x"]) assert.equal(L.readLink(bad).tasks.length, 0, bad);
+  assert.equal(L.readLink("#add?task=a%E2%80%AEb%00c").tasks[0].title, "a b c"); assert.equal(L.readLink("#add?task=%ZZ&minutes=-4").tasks[0].minutes, null);
+  assert.equal(L.readLink("#add?task=A&list=later&start=1").start, false);
+  const many = L.readLink("#add?" + "task=x&".repeat(25)); assert.equal(many.tasks.length, 20); assert.equal(many.more, true);
+  const steps = L.readLink("#add?task=x" + "&step=y".repeat(25)); assert.equal(steps.tasks[0].steps.length, 20); assert.equal(steps.more, true);
+  const [s, a] = setup("Old"); L.openFocus(s); L.start(s, 1000); L.addOffer(s, o, true, 61000);
+  assert.equal(a.spentMs, 60000); assert.deepEqual(s.tasks.map(t => [t.title, t.list, t.steps.length]), [["Old", "today", 0], ["A & B", "today", 2], ["C", "later", 0]]); assert.deepEqual(s.focus, { taskId: s.tasks[1].id, startedAt: 61000 }); assert.deepEqual(L.normalise(L.clone(s)), s);
+  const urls = require("fs").readFileSync(require("path").join(__dirname, "../skills/fokues/SKILL.md"), "utf8").match(/https:\/\/fokues\.app\/#add\?task\S+/g);
+  assert.deepEqual(urls.map(u => { const r = L.readLink(new URL(u).hash); return [r.tasks.length, r.start]; }), [[1, false], [2, true]]);
+});
+
 test("the offline helper knows the current files", () => {
   const s = require("../scripts/stamp.js"), fs = require("fs"), path = require("path"), app = path.join(__dirname, "../app");
   assert.equal(s.current, s.version, "run: node scripts/stamp.js");

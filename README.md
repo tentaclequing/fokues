@@ -31,8 +31,11 @@ After changing anything in `app/`, run `node scripts/stamp.js`. Installed copies
 - `node scripts/logo.js 12`: normal ü with one dot in colour, with the smile (`tab-10.svg`) in the tab
 - `node scripts/logo.js 4 10`: any logo with any tab symbol
 
+## Use it with an AI agent
+foküs has no AI inside, but your own agent can prepare tasks for you. Point it to [skills/fokues/SKILL.md](skills/fokues/SKILL.md). It makes a link, foküs shows you what is in it, and you decide whether to add it.
+
 ## Licence
-You may use foküs, also at work, from the address where it is offered. You may not change it, pass it on or sell it. The exact terms: [LICENSE.md](LICENSE.md) and [EXTRA-PERMISSION.md](EXTRA-PERMISSION.md).
+You may use foküs, also at work, from the address where it is offered. You may not change it, pass it on or sell it. The exact terms: [LICENSE.md](LICENSE.md) and [EXTRA-PERMISSION.md](EXTRA-PERMISSION.md). The agent instructions in `skills/fokues` are free to use, change and share under the [MIT licence](skills/fokues/LICENSE).
 
 ## Tests
 - `node --test tests/logic.test.js`
