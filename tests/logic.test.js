@@ -37,6 +37,22 @@ test("done moves focus on, but waits for Start", () => {
   assert.equal(a.spentMs, MIN); assert.deepEqual(s.focus, { taskId: b.id, startedAt: null });
   L.setDone(s, b.id, true, T0); assert.equal(s.focus, null);
 });
+test("steps: in order, first open one is current, inserted before a given step", () => {
+  const [s, a] = setup("A"), t = () => a.steps.map(x => x.title).join("");
+  assert.equal(L.currentStep(a), null); assert.equal(L.addStep(s, a.id, "  "), null);
+  const x = L.addStep(s, a.id, " X "), z = L.addStep(s, a.id, "Z", null); L.addStep(s, a.id, "Y", z.id); assert.equal(t(), "XYZ");
+  L.editStep(s, a.id, x.id, { done: true }); assert.equal(L.currentStep(a).title, "Y");
+  assert.equal(L.moveStep(s, a.id, z.id, -1), true); assert.equal(t(), "XZY"); assert.equal(L.moveStep(s, a.id, x.id, -1), false);
+  L.editStep(s, a.id, z.id, { title: " " }); assert.equal(z.title, "Z"); L.removeStep(s, a.id, z.id); assert.equal(t(), "XY");
+  L.addStep(s, a.id, "Q", z.id); assert.equal(t(), "XYQ");
+});
+test("steps survive a backup; older backups without steps still load; broken steps are dropped", () => {
+  const [s, a] = setup("A"); L.addStep(s, a.id, "one"); L.editStep(s, a.id, a.steps[0].id, { done: true });
+  assert.deepEqual(L.normalise(L.clone(s)).tasks[0].steps, a.steps);
+  const old = L.clone(s); delete old.tasks[0].steps; assert.deepEqual(L.normalise(old).tasks[0].steps, []);
+  const bad = L.clone(s); bad.tasks[0].steps = [null, 5, { title: "" }, { title: "ok", id: a.id }]; const n = L.normalise(bad).tasks[0].steps;
+  assert.equal(n.length, 1); assert.notEqual(n[0].id, a.id); assert.equal(n[0].done, false);
+});
 test("deleting or postponing the current task ends focus", () => {
   const [s, a, b] = setup("A", "B"); L.openFocus(s); L.place(s, a.id, "later", null, T0); assert.equal(s.focus, null);
   L.openFocus(s); L.removeTask(s, b.id, T0); assert.equal(s.focus, null);

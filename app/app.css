@@ -47,6 +47,33 @@ summary { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; pa
 .stageinfo > * + * { margin-top: 1.25rem; }
 .stage .row { justify-content: center; }
 .stage h1 { font-size: clamp(1.6rem, 4.5vw, 2.8rem); text-transform: none; line-height: 1.2; overflow-wrap: anywhere; text-wrap: balance; }
+.stage.asking .watch svg { height: clamp(8rem, 24vh, 14rem); }
+.stage .note { margin-inline: auto; }
+.nowstep { font: inherit; font-size: clamp(1.15rem, 2.6vw, 1.5rem); font-weight: 700; display: inline-flex; align-items: center; gap: .9rem; max-width: 100%; margin-top: .4rem; padding: .7rem 1.2rem; text-align: left; overflow-wrap: anywhere; background: var(--surface); color: var(--ink); border: var(--line); cursor: pointer; }
+.nowstep > span:last-child { min-width: 0; }
+.square { flex: none; width: 1.4rem; height: 1.4rem; border: 3px solid currentColor; }
+.nowstep:hover { background: var(--lime); color: var(--black); }
+.nowstep:hover .square { background: var(--green); }
+.ask { border: var(--line); border-top: 8px solid var(--pink); background: var(--surface); padding: 1rem; text-align: left; }
+.ask > * + * { margin-top: .9rem; }
+.ask label { font-weight: 700; font-size: 1.2rem; display: block; }
+.ask input[type=text] { margin-top: .5rem; background: var(--paper); }
+.asking-box { max-width: 36rem; margin-inline: auto; }
+.stage .ask .row { justify-content: flex-start; }
+.stage .ask .note { margin-inline: 0; }
+.sofar { text-align: left; margin-top: 1rem; padding-left: 1.8rem; overflow-wrap: anywhere; }
+.sofar li + li { margin-top: .3rem; }
+.steps-field > * + * { margin-top: .6rem; }
+.steps-list { list-style: none; }
+.step { display: flex; flex-wrap: wrap; align-items: stretch; border: var(--line); background: var(--paper); }
+.step + .step { margin-top: -3px; }
+.step .tick { width: 2.75rem; }
+.step input[type=text] { flex: 1 1 11rem; width: auto; min-width: 0; margin: 0; border: 0; background: none; }
+.step input[type=text]:focus-visible { outline-offset: -3px; box-shadow: none; }
+.step.isdone input { text-decoration: line-through; color: var(--grey); }
+.signs { display: flex; margin-left: auto; }
+.edit .btn.sign { width: 2.75rem; padding: 0; border-color: transparent; background: none; font-size: 1.2rem; }
+.edit .btn.sign:hover { background: var(--lime); }
 .time { font-size: clamp(2.6rem, 9vw, 4rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .time small { display: block; font-size: 1.05rem; font-weight: 500; line-height: 1.5; color: var(--grey); }
 .focusnote { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 40rem; margin-inline: auto; color: var(--grey); }

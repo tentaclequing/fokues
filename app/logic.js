@@ -1,7 +1,7 @@
 /* State and rules, without any page code. Used by the app and by the tests. */
 (function (root) {
   "use strict";
-  var VERSION = 1, MAX_MINUTES = 1440, GAP_MS = 5 * 60 * 1000;
+  var VERSION = 1, MAX_MINUTES = 1440, GAP_MS = 5 * 60 * 1000, MAX_STEPS = 100;
 
   function newId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -38,6 +38,9 @@
         id: id(t.id), title: title, list: t.list === "later" ? "later" : "today",
         minutes: minutes(t.minutes), note: typeof t.note === "string" ? t.note.slice(0, 5000) : "",
         goalId: s.goals.some(function (g) { return g.id === t.goalId; }) ? t.goalId : null,
+        steps: (Array.isArray(t.steps) ? t.steps : []).slice(0, MAX_STEPS).filter(function (x) { return x && text(x.title, 300); }).map(function (x) {
+          return { id: id(x.id), title: text(x.title, 300), done: x.done === true };
+        }),
         done: t.done === true, spentMs: t.spentMs > 0 && isFinite(t.spentMs) ? Number(t.spentMs) : 0
       });
     });
@@ -56,7 +59,7 @@
   function addTask(s, title, list) {
     title = text(title, 300);
     if (!title) { return null; }
-    var t = { id: newId(), title: title, list: list === "later" ? "later" : "today", minutes: null, note: "", goalId: null, done: false, spentMs: 0 };
+    var t = { id: newId(), title: title, list: list === "later" ? "later" : "today", minutes: null, note: "", goalId: null, steps: [], done: false, spentMs: 0 };
     s.tasks.push(t);
     return t;
   }
@@ -126,6 +129,35 @@
     s.tasks.forEach(function (t) { if (t.goalId === id) { t.goalId = null; } });
   }
 
+  /* Steps: a flat list inside a task. The current step is the first one not ticked. */
+  function step(t, id) { return t.steps.find(function (x) { return x.id === id; }) || null; }
+  function currentStep(t) { return t.steps.find(function (x) { return !x.done; }) || null; }
+  /* Adds before the given step, or last when beforeId is null or gone. */
+  function addStep(s, taskId, title, beforeId) {
+    var t = find(s, taskId);
+    title = text(title, 300);
+    if (!t || !title || t.steps.length >= MAX_STEPS) { return null; }
+    var x = { id: newId(), title: title, done: false }, at = beforeId ? t.steps.indexOf(step(t, beforeId)) : -1;
+    t.steps.splice(at < 0 ? t.steps.length : at, 0, x);
+    return x;
+  }
+  function editStep(s, taskId, id, change) {
+    var t = find(s, taskId), x = t && step(t, id);
+    if (!x) { return; }
+    if ("title" in change && text(change.title, 300)) { x.title = text(change.title, 300); }
+    if ("done" in change) { x.done = change.done === true; }
+  }
+  function removeStep(s, taskId, id) {
+    var t = find(s, taskId);
+    if (t) { t.steps = t.steps.filter(function (x) { return x.id !== id; }); }
+  }
+  function moveStep(s, taskId, id, by) {
+    var t = find(s, taskId), i = t ? t.steps.indexOf(step(t, id)) : -1, j = i + by;
+    if (i < 0 || j < 0 || j >= t.steps.length) { return false; }
+    t.steps.splice(j, 0, t.steps.splice(i, 1)[0]);
+    return true;
+  }
+
   /* Focus: one task, with a timer that can run or rest. */
   function after(s, id) {
     var row = open(s, "today"), i = row.findIndex(function (t) { return t.id === id; });
@@ -185,6 +217,6 @@
     return (h ? h + ":" + two(m) : String(m)) + ":" + two(sec % 60);
   }
 
-  var api = { empty: empty, clone: clone, normalise: normalise, find: find, goal: goal, open: open, done: done, addTask: addTask, editTask: editTask, removeTask: removeTask, place: place, move: move, goalsFirst: goalsFirst, goalsAreFirst: goalsAreFirst, setDone: setDone, clearDone: clearDone, addGoal: addGoal, editGoal: editGoal, removeGoal: removeGoal, spent: spent, pause: pause, openFocus: openFocus, start: start, skip: skip, recover: recover, totals: totals, duration: duration, clock: clock };
+  var api = { empty: empty, clone: clone, normalise: normalise, find: find, goal: goal, open: open, done: done, addTask: addTask, editTask: editTask, removeTask: removeTask, place: place, move: move, goalsFirst: goalsFirst, goalsAreFirst: goalsAreFirst, setDone: setDone, clearDone: clearDone, currentStep: currentStep, addStep: addStep, editStep: editStep, removeStep: removeStep, moveStep: moveStep, addGoal: addGoal, editGoal: editGoal, removeGoal: removeGoal, spent: spent, pause: pause, openFocus: openFocus, start: start, skip: skip, recover: recover, totals: totals, duration: duration, clock: clock };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.Logic = api; }
 })(this);

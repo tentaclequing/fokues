@@ -17,7 +17,7 @@ Most task apps grow into projects, milestones and settings, and then get abandon
 2. **Today and Later:** two lists, with total time and expected finish time for Today.
 3. **Goals:** create, rename, recolour and remove. A task can be linked to a goal with one tap, and linked tasks can be brought forward.
 4. **Focus:** shows only the current task and its timer, with pause, done and skip. A sand watch with a face shows the time passing, with the task name under it; the number is shown only on request. Over time the watch slowly fills with water and the face goes diving. On the computer the watch can also be a small floating window.
-5. **"I'm stuck":** breaks a task into subtasks, only on demand. Subtasks can always be typed by hand.
+5. **"I'm stuck":** breaks a task into subtasks, only on demand. Three short questions, one at a time; each answer becomes a step. Steps can always be typed by hand. Focus shows only the current step.
 
 ## "I'm stuck" options (chosen once in settings)
 | Option | Behaviour |

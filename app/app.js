@@ -3,6 +3,7 @@
   /* The storage names keep the app's first name on purpose: changing them would hide the saved tasks. */
   var L = window.Logic, KEY = "focuspocus.data", TICK = "focuspocus.tick";
   var state, openId = null, floatWin = null, undoState = null, dragId = null, lastBeat = 0, watch = null, stage = null;
+  var stuck = null, stepDraft = {};
   var SHOWTIME = "focuspocus.showtime", showTime = false;
   try { showTime = localStorage.getItem(SHOWTIME) === "yes"; } catch (e) { /* starts hidden */ }
   var $ = function (id) { return document.getElementById(id); };
@@ -68,6 +69,7 @@
     var g = L.goal(state, t.goalId), out = [];
     if (g) { out.push(h("span", { class: "goal" }, swatch(g.color), h("span", { textContent: g.name }))); }
     if (t.minutes) { out.push(h("span", { textContent: L.duration(t.minutes) })); }
+    if (t.steps.length) { out.push(h("span", { textContent: t.steps.filter(function (x) { return x.done; }).length + " of " + t.steps.length + (t.steps.length === 1 ? " step" : " steps") })); }
     return out;
   }
   function taskRow(t) {
@@ -107,6 +109,7 @@
     var other = t.list === "today" ? "later" : "today";
     return h("div", { class: "edit" },
       h("div", { class: "field" }, h("label", { htmlFor: "t-" + id, textContent: "Task" }), titleIn),
+      stepsEditor(t, refresh),
       state.goals.length ? h("div", { class: "field" }, h("strong", { textContent: "Goal" }), chips) : null,
       h("div", { class: "field" }, h("label", { htmlFor: "m-" + id, textContent: "Minutes" }), minIn),
       h("div", { class: "field" }, h("label", { htmlFor: "n-" + id, textContent: "Note" }), noteIn),
@@ -119,6 +122,83 @@
           headingFocus();
         }),
         btn("Delete", "del", function () { openId = null; act(function () { L.removeTask(state, id, Date.now()); }, "Deleted: " + t.title); headingFocus(); })));
+  }
+  /* "I'm stuck": one question at a time, each answer becomes a step. Only on demand, and nothing leaves this device.
+     Answers go in front of the steps that are still open, because those are where the user got stuck. */
+  var QUESTIONS = ["What do you need to open or pick up first?", "What comes after that?", "Is anything missing or in the way?"];
+  function focusOn(key) { var e = [].find.call(document.querySelectorAll("[data-f]"), function (x) { return x.getAttribute("data-f") === key; }); if (e) { e.focus(); } }
+  function openStuck(t) {
+    var next = L.currentStep(t);
+    stuck = { taskId: t.id, q: 0, before: next ? next.id : null, draft: "" };
+    hush(); render(); focusOn("answer");
+  }
+  function closeStuck() { stuck = null; render(); focusOn("stuck"); }
+  function nextQuestion() {
+    if (stuck.q >= QUESTIONS.length - 1) { closeStuck(); return; }
+    stuck.q += 1; stuck.draft = ""; render(); focusOn("answer");
+  }
+  function isStuck(t) { return !!stuck && stuck.taskId === t.id; }
+  function stuckButton(t) { return h("button", { type: "button", class: "btn", "data-f": "stuck", textContent: "I'm stuck", onclick: function () { openStuck(t); } }); }
+  function stuckPanel(t) {
+    var last = stuck.q === QUESTIONS.length - 1;
+    var input = h("input", { type: "text", id: "answer", "data-f": "answer", maxLength: 300, autocomplete: "off", value: stuck.draft, oninput: function () { stuck.draft = input.value; } });
+    return h("form", { class: "ask", onkeydown: function (e) { if (e.key === "Escape") { e.preventDefault(); closeStuck(); } }, onsubmit: function (e) {
+      e.preventDefault();
+      var answer = input.value;
+      if (!answer.trim()) { nextQuestion(); return; }
+      var first = L.currentStep(t), before = last ? first && first.id : stuck.before;
+      stuck.draft = "";
+      if (stuck.q === 0) { stuck.q = 1; }
+      act(function () { L.addStep(state, t.id, answer, before); });
+      if (last) { closeStuck(); } else { focusOn("answer"); }
+    } },
+      h("label", { htmlFor: "answer", textContent: QUESTIONS[stuck.q] }), input,
+      last ? h("p", { class: "note", textContent: "Your answer goes to the top, so you deal with it first." }) : null,
+      h("div", { class: "row" },
+        h("button", { class: "btn main", "data-f": "answer-add", textContent: "Add step" }),
+        last ? null : h("button", { type: "button", class: "btn", "data-f": "answer-next", textContent: "Next question", onclick: nextQuestion }),
+        h("button", { type: "button", class: "btn", "data-f": "answer-close", textContent: "Close", onclick: closeStuck })));
+  }
+  function stepTick(t, x) {
+    return h("button", { type: "button", class: "tick" + (x.done ? " on" : ""), "data-f": "step-" + x.id, textContent: x.done ? "\u2713" : "", "aria-label": (x.done ? "Step not done: " : "Step done: ") + x.title, onclick: function () {
+      act(function () { L.editStep(state, t.id, x.id, { done: !x.done }); });
+    } });
+  }
+  /* The full list with editing, in an opened task. */
+  function stepsEditor(t, refresh) {
+    var list = h("ul", { class: "steps-list", "aria-label": "Steps" });
+    t.steps.forEach(function (x, i) {
+      var name = h("input", { type: "text", "data-f": "stepname-" + x.id, value: x.title, maxLength: 300, "aria-label": "Step " + (i + 1), oninput: function () { L.editStep(state, t.id, x.id, { title: name.value }); save(); refresh(); }, onchange: function () { name.value = x.title; } });
+      function small(sign, key, label, run) { return h("button", { type: "button", class: "btn sign", "data-f": key + "-" + x.id, textContent: sign, "aria-label": label + ": " + x.title, onclick: run }); }
+      list.append(h("li", { class: "step" + (x.done ? " isdone" : "") }, stepTick(t, x), name, h("span", { class: "signs" },
+        small("\u2191", "stepup", "Move step up", function () { act(function () { L.moveStep(state, t.id, x.id, -1); }); }),
+        small("\u2193", "stepdown", "Move step down", function () { act(function () { L.moveStep(state, t.id, x.id, 1); }); }),
+        small("\u00d7", "stepdel", "Delete step", function () { act(function () { L.removeStep(state, t.id, x.id); }, "Deleted step: " + x.title); focusOn("newstep-" + t.id); }))));
+    });
+    var add = h("input", { type: "text", id: "s-" + t.id, "data-f": "newstep-" + t.id, maxLength: 300, autocomplete: "off", placeholder: "Add a step", value: stepDraft[t.id] || "", oninput: function () { stepDraft[t.id] = add.value; } });
+    var form = h("form", { class: "add", onsubmit: function (e) {
+      e.preventDefault();
+      var v = add.value;
+      delete stepDraft[t.id];
+      if (v.trim()) { act(function () { L.addStep(state, t.id, v, null); }); }
+      focusOn("newstep-" + t.id);
+    } }, h("label", { class: "offscreen", htmlFor: "s-" + t.id, textContent: "New step" }), add, h("button", { class: "btn", textContent: "Add" }));
+    return h("div", { class: "field steps-field" }, h("strong", { textContent: "Steps" }), t.steps.length ? list : null, form, isStuck(t) ? stuckPanel(t) : stuckButton(t));
+  }
+  /* Focus shows only the step to do now. While answering questions it shows the steps so far. */
+  function stepsInFocus(t) {
+    var now = L.currentStep(t), n = t.steps.length;
+    if (isStuck(t)) {
+      var sofar = h("ol", { class: "sofar", "aria-label": "Steps so far" });
+      t.steps.forEach(function (x) { if (!x.done) { sofar.append(h("li", { textContent: x.title })); } });
+      return h("div", { class: "asking-box" }, stuckPanel(t), now ? sofar : null);
+    }
+    if (!n) { return null; }
+    if (!now) { return h("p", { class: "note", textContent: n === 1 ? "The step is done." : "All " + n + " steps are done." }); }
+    return h("div", { class: "now" }, h("p", { class: "note", textContent: "Step " + (t.steps.indexOf(now) + 1) + " of " + n }),
+      h("button", { type: "button", class: "nowstep", "data-f": "nowstep", "aria-label": "Step done: " + now.title, onclick: function () {
+        act(function () { L.editStep(state, t.id, now.id, { done: true }); }, "Step done: " + now.title);
+      } }, h("span", { class: "square", "aria-hidden": "true" }), h("span", { textContent: now.title })));
   }
   function dragging(li, t) {
     li.draggable = true;
@@ -186,7 +266,8 @@
         showTime = !showTime;
         try { localStorage.setItem(SHOWTIME, showTime ? "yes" : "no"); } catch (e) { /* lasts until the page closes */ }
         render();
-      } }));
+      } }),
+      isStuck(p.t) ? null : stuckButton(p.t));
   }
   /* The watch is built once, so its movement carries on when the text under it is redrawn. */
   function makeStage() {
@@ -205,10 +286,12 @@
       showTime ? h("p", { class: "time", role: "timer" }, h("span", { "data-clock": "" }), h("small", { "data-label": "" })) : null,
       h("h1", { tabIndex: -1, textContent: p.t.title }),
       g ? h("p", { class: "goal" }, swatch(g.color), h("span", { textContent: "Goal: " + g.name })) : null,
+      stepsInFocus(p.t),
       p.t.note ? h("p", { class: "focusnote", textContent: p.t.note }) : null,
       focusControls(p),
       h("div", { class: "row" }, matchMedia("(hover: hover)").matches ? h("button", { type: "button", class: "btn quiet", "data-f": "float", textContent: floatWin ? "Close small window" : "Small window", onclick: toggleFloat }) : null, leave)];
     stage.info.replaceChildren.apply(stage.info, kids.filter(Boolean));
+    stage.el.classList.toggle("asking", isStuck(p.t));
     paintFocus(p);
   }
   function watchState(p) {
@@ -228,7 +311,7 @@
   }
   function paintFloat(p) {
     if (!floatWin) { return; }
-    watch.update(Object.assign(watchState(p), { clock: (p.over ? "+" : "") + p.clock, what: p.t.title }));
+    watch.update(Object.assign(watchState(p), { clock: (p.over ? "+" : "") + p.clock, what: (L.currentStep(p.t) || p.t).title }));
   }
   /* Chromium browsers can keep this window on top. Elsewhere it is an ordinary small window. */
   async function toggleFloat() {
