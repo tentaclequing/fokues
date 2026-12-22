@@ -80,3 +80,10 @@ test("backup survives a round trip; bad files are refused or cleaned", () => {
   const c = L.normalise({ version: 1, goals: [{ id: "g", name: "G", color: "url(x)" }], tasks: [null, { title: 5 }, { id: "same", title: "A", goalId: "gone" }, { id: "same", title: "B", spentMs: -1 }], focus: { taskId: "nope" } });
   assert.equal(c.tasks.length, 2); assert.notEqual(c.tasks[0].id, c.tasks[1].id); assert.equal(c.tasks[0].goalId, null); assert.equal(c.goals[0].color, "#dcff3e"); assert.equal(c.focus, null);
 });
+
+test("the offline helper knows the current files", () => {
+  const s = require("../scripts/stamp.js"), fs = require("fs"), path = require("path"), app = path.join(__dirname, "../app");
+  assert.equal(s.current, s.version, "run: node scripts/stamp.js");
+  const all = fs.readdirSync(app, { recursive: true }).map(f => f.split(path.sep).join("/")).filter(f => fs.statSync(path.join(app, f)).isFile() && !["sw.js", "fonts/OFL.txt"].includes(f));
+  assert.deepEqual([...s.files].sort(), all.sort());
+});

@@ -356,6 +356,26 @@
   }
   new MutationObserver(function () { if (floatWin) { copyLook(floatWin.document); } render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-calm"] });
   function hasWindows() { return matchMedia("(hover: hover)").matches; }
+  /* Without internet the focus window cannot load files itself, so the page fetches them early and hands them over. */
+  var STYLES = ["neon-blocks.css", "app.css", "calm.css"], outfit = null;
+  async function fetchOutfit() {
+    async function get(f, kind) { var r = await fetch(f); if (!r.ok) { throw new Error(f); } return r[kind](); }
+    var css = await Promise.all(STYLES.map(function (f) { return get(f, "text"); }));
+    var fonts = await Promise.all([["Regular", "400"], ["Medium", "500"], ["Bold", "700"]].map(async function (x) { return { weight: x[1], data: await get("fonts/SpaceGrotesk-" + x[0] + ".ttf", "arrayBuffer") }; }));
+    outfit = { css: css.join("\n").replace(/@font-face\s*{[^}]*}/g, ""), fonts: fonts };
+  }
+  fetchOutfit().catch(function () { /* the window loads the files itself */ });
+  function dress(w) {
+    try {
+      if (!outfit) { throw new Error("not loaded yet"); }
+      var sheet = new w.CSSStyleSheet();
+      sheet.replaceSync(outfit.css);
+      w.document.adoptedStyleSheets = [sheet];
+      outfit.fonts.forEach(function (f) { w.document.fonts.add(new w.FontFace("Space Grotesk", f.data, { weight: f.weight })); });
+    } catch (e) {
+      STYLES.forEach(function (f) { w.document.head.append(h("link", { rel: "stylesheet", href: new URL(f, location.href).href })); });
+    }
+  }
   /* Some systems keep this window on top by themselves, others only when the user says so (Alt+Space on Linux).
      Opening it again brings it back when it is hidden behind other windows. */
   async function openFloat() {
@@ -373,7 +393,7 @@
     w.document.documentElement.lang = "en";
     copyLook(w.document);
     w.document.head.replaceChildren();
-    ["neon-blocks.css", "app.css", "calm.css"].forEach(function (f) { w.document.head.append(h("link", { rel: "stylesheet", href: new URL(f, location.href).href })); });
+    dress(w);
     w.document.body.className = "float";
     watch = window.Watch(w.document, toggleRun);
     w.document.body.replaceChildren(watch.el, h("div", { class: "floatinfo" }));

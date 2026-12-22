@@ -42,8 +42,9 @@ One web app for computer and phone, installable on the home screen and usable of
 1. Tasks, Today and Later, goals, Focus
 2. "I'm stuck" with prompts, then Brave and Google
 3. Phone install and offline use
-4. Sync between computer and phone, after a security review
-5. Own model
+4. Links that let a person's own agent add tasks and start the timer, always confirmed by the person, with a `SKILL.md`
+5. Sync between computer and phone, after a security review
+6. Own model
 
 ## Decide later
 - Where sync runs

@@ -2,6 +2,11 @@
 main { max-width: 44rem; padding-bottom: 9rem; }
 [hidden] { display: none !important; }
 section > * + * { margin-top: 1rem; }
+/* The logo: Space Grotesk letters with the dots of the ü moved. Other versions: logos/ */
+.logo { display: block; height: 1.35rem; width: auto; fill: currentColor; }
+.logo .grain { fill: var(--lime); }
+[data-theme=light] .logo .grain { fill: var(--pink); }
+[data-calm] .logo .grain { fill: currentColor; }
 .top .brand { text-transform: none; letter-spacing: 0; font-size: 1.5rem; line-height: 1.2; }
 .top a.theme { display: block; padding: .5rem; }
 .top a.theme:hover { color: var(--black); }
@@ -17,6 +22,8 @@ section > * + * { margin-top: 1rem; }
 .setting .choice:has(input:checked) { --ink: inherit; --grey: inherit; background: none; color: inherit; color-scheme: inherit; }
 .setting .choice input { accent-color: var(--pink); }
 .setting small { color: var(--grey); }
+.setting .grow { flex: 1 1 14rem; }
+.setting .grow small { display: block; }
 .preview { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: .4rem; height: 7.5rem; padding: .8rem; border: 2px solid var(--grey); }
 .preview i { display: block; width: 100%; height: 1rem; border: 2px solid; }
 .preview i:first-child { width: 45%; height: 1.4rem; margin-bottom: auto; border: 0; }
