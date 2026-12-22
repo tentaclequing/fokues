@@ -7,7 +7,10 @@ section > * + * { margin-top: 1rem; }
 .add { display: flex; gap: .6rem; }
 .add input[type=text] { flex: 1; min-width: 0; margin: 0; }
 .add .btn { flex: none; }
-input[type=color] { width: 3.25rem; height: 3rem; flex: none; border: var(--line); background: var(--surface); padding: .25rem; cursor: pointer; }
+input[type=color] { appearance: none; -webkit-appearance: none; width: 3.375rem; height: auto; min-height: 3rem; align-self: stretch; flex: none; border: 0; border-radius: 0; background: none; padding: 0; cursor: pointer; }
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
+input[type=color]::-moz-color-swatch { border: 0; border-radius: 0; }
 input[type=number], textarea { font: inherit; border: var(--line); background: var(--surface); color: var(--ink); padding: .7rem .8rem; margin-top: .5rem; min-height: 3rem; }
 input[type=number] { width: 8rem; }
 textarea { width: 100%; min-height: 6rem; resize: vertical; display: block; }
