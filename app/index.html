@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme-key="focuspocus.theme" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,11 +8,12 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="neon-blocks.css">
 <link rel="stylesheet" href="app.css">
-<script src="theme.js"></script>
+<link rel="stylesheet" href="calm.css">
+<script src="look.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="#tasks" data-app-name></a><nav aria-label="Pages"><a href="#tasks">Tasks</a><a href="#goals">Goals</a><a href="#backup">Backup</a></nav><button type="button" id="theme" class="theme" hidden data-to-dark="Switch to dark mode" data-to-light="Switch to light mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></button></header>
+<header class="top"><a class="brand" href="#tasks" data-app-name></a><nav aria-label="Pages"><a href="#tasks">Tasks</a><a href="#goals">Goals</a><a href="#backup">Backup</a></nav><a class="theme" href="#look" aria-label="Change the look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></a></header>
 <main id="main" tabindex="-1">
 <noscript><p>This app needs JavaScript. It runs only on this device.</p></noscript>
 
@@ -28,6 +29,22 @@
 <ul class="tasks" id="list-later" aria-label="Later"></ul></details>
 <details id="done"><summary>Done <span class="count" id="count-done"></span></summary>
 <ul class="tasks" id="list-done" aria-label="Done"></ul><button type="button" class="btn quiet" id="clear-done">Clear done tasks</button></details>
+</section>
+
+<section id="view-look" hidden>
+<h1 class="small" tabindex="-1"><span class="hl">Pick your look</span></h1>
+<fieldset class="looks"><legend class="offscreen">Look</legend>
+<label class="lookcard dark"><input type="radio" name="look" value="dark"><span class="preview" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Dark</strong><small>Black, with neon colours.</small></span></label>
+<label class="lookcard light"><input type="radio" name="look" value="light"><span class="preview" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Light</strong><small>White, with neon colours.</small></span></label>
+<label class="lookcard calm"><input type="radio" name="look" value="calm"><span class="preview" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Calm</strong><small>Sensory overwhelm mode with soft greys and limited highlights or movement.</small></span></label>
+</fieldset>
+<h2>When time is up</h2>
+<div class="settings">
+<div class="setting"><label class="choice"><input type="checkbox" id="set-sound"><span>Play a sound<small>Each look has its own: a distant church bell in Dark, little bells in Light, a soft bowl in Calm.</small></span></label><button type="button" class="btn" id="listen">Listen</button></div>
+<div class="setting" id="notify-row"><label class="choice"><input type="checkbox" id="set-notify"><span>Show a notification<small id="notify-text">You see it in other programs too. Your browser will ask for permission.</small></span></label></div>
+</div>
+<p class="note">You can change this any time with the round symbol at the top of the page.</p>
+<button type="button" class="btn main" id="look-done">Continue</button>
 </section>
 
 <section id="view-goals" hidden>
@@ -47,10 +64,12 @@
 <section id="view-focus" hidden></section>
 </main>
 <div class="status" id="status" role="status"></div>
+<p class="offscreen" id="announce" role="status"></p>
 <script src="config.js"></script>
 <script src="logic.js"></script>
 <script src="watch.js"></script>
 <script src="face.js"></script>
+<script src="chime.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

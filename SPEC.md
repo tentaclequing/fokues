@@ -16,7 +16,7 @@ Most task apps grow into projects, milestones and settings, and then get abandon
 1. **Tasks:** add, edit, reorder, complete and delete. Optional minutes and a short note.
 2. **Today and Later:** two lists, with total time and expected finish time for Today.
 3. **Goals:** create, rename, recolour and remove. A task can be linked to a goal with one tap, and linked tasks can be brought forward.
-4. **Focus:** shows only the current task and its timer, with pause, done and skip. A sand watch with a face shows the time passing, with the task name under it; the number is shown only on request. Over time the watch slowly fills with water and the face goes diving. On the computer the watch can also be a small floating window.
+4. **Focus:** on a computer, Focus opens a small focus window next to whatever the user is doing. It shows a sand watch with a face, the task or its current step, and the time if wanted. Its buttons (Pause, Done, Skip, "I'm stuck") show only when needed. Over time the watch slowly fills with water and the face goes diving. Phones, and browsers that block the window, get the same as a full page.
 5. **"I'm stuck":** breaks a task into subtasks, only on demand. Three short questions, one at a time; each answer becomes a step. Steps can always be typed by hand. Focus shows only the current step.
 
 ## "I'm stuck" options (chosen once in settings)
@@ -30,6 +30,10 @@ The wording and links are editable, because the search links could change. The a
 
 ## Look
 Dark, calm, one narrow column, few icons. Keyboard and screen reader friendly (WCAG 2.1 AA), respects reduced motion, and never relies on colour alone.
+
+The very first screen asks for a look: Dark, Light or Calm. One button in the header opens the same choice later. When time is up foküs plays a sound (a distant church bell in Dark, little bells in Light, a soft bowl in Calm), again after 2 and 10 minutes unless the user reacts, and can show a notification. The timer carries on. Both are set on the same page as the look.
+
+**Calm** is for moments of sensory overload: greys, one touch of lavender per screen, no outlines, no movement, minutes instead of a ticking clock, one drop of sand every five minutes, and a relaxed face. It uses dark or light greys, whichever was used last.
 
 ## Where it runs
 One web app for computer and phone, installable on the home screen and usable offline. Data stays on the user's devices, with export and import.

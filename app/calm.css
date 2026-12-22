@@ -1,0 +1,92 @@
+/* Calm: for moments of sensory overload. Greys, soft blocks instead of outlines, nothing moves.
+   Rule: one thing per screen in lavender, the thing to look at now. Loaded last. */
+[data-calm] { --paper: #232326; --surface: #2d2d31; --raised: #3b3b41; --hover: #494950; --ink: #dcdbe1; --grey: #b2b0ba; --edge: #85838f; --quiet: #98969f; --accent: #c8b8ee; --ring: #c8b8ee; --onaccent: #232326; --glass: #3d3d44; --caps: #6d6b76;
+  --black: var(--ink); --lime: var(--hover); --green: var(--hover); --pink: var(--hover); --line: 2px solid transparent; }
+[data-calm][data-theme=light] { --paper: #e9e9ec; --surface: #f4f4f6; --raised: #dddce2; --hover: #cfced6; --ink: #37363d; --grey: #595762; --edge: #85838f; --quiet: #bdbbc6; --accent: #cbbbf0; --ring: #7458bd; --onaccent: #2b2a30; --glass: #c6c4ce; --caps: #9b99a6; }
+[data-calm] :is(.skip, .hl, .btn:hover, .btn.main:hover, .btn.quiet:hover, .chip:hover, .chip[aria-pressed=true]) { --ink: inherit; --grey: inherit; }
+[data-calm] body { line-height: 1.6; }
+
+/* Shapes */
+[data-calm] :is(.btn, .chip, .task, .ask, .nowstep, .step, .theme, .lookcard, .settings, .preview, .tick, .status, .top a[aria-current], input, textarea) { border-radius: .8rem; }
+[data-calm] .top { background: var(--paper); color: var(--ink); border-bottom-color: transparent; }
+[data-calm] .top a { text-decoration: none; }
+[data-calm] .top [aria-current] { background: var(--raised); color: var(--ink); }
+[data-calm] :is(h1, h2, .hl, summary) { text-transform: none; letter-spacing: 0; }
+[data-calm] .hl { background: none; padding: 0; transform: none; transition: none; }
+[data-calm] .theme { border-color: transparent; background: var(--surface); }
+[data-calm] .theme:hover { background: var(--hover); color: var(--ink); }
+[data-calm] .theme::after { background: var(--raised); color: var(--ink); border-color: transparent; border-radius: .6rem; font-weight: 500; }
+[data-calm] .btn { background: var(--raised); color: var(--ink); border: var(--line); font-weight: 500; }
+[data-calm] .btn.main { background: var(--hover); }
+[data-calm] .btn.quiet { background: none; }
+[data-calm] .btn:hover { background: var(--hover); color: var(--ink); }
+[data-calm] .btn.sign { background: none; }
+[data-calm] .chip { background: var(--raised); color: var(--ink); border-color: transparent; }
+[data-calm] .chip[aria-pressed=true] { background: var(--hover); box-shadow: inset 0 0 0 2px var(--edge); }
+[data-calm] :is(input[type=text], input[type=number], textarea) { background: var(--paper); border: 1px solid var(--edge); }
+[data-calm] .swatch { background: var(--edge) !important; border: 0; border-radius: .3rem; }
+[data-calm] input[type=color] { filter: saturate(.45); }
+[data-calm] input[type=color]::-webkit-color-swatch { border-radius: .8rem; }
+[data-calm] input[type=color]::-moz-color-swatch { border-radius: .8rem; }
+
+[data-calm] :is(.lookcard, .setting) input { accent-color: var(--edge); }
+[data-calm] .lookcard:has(input:checked) { box-shadow: 0 0 0 2px var(--edge); }
+[data-calm] .preview { border-color: transparent; filter: grayscale(1); }
+
+/* Lists */
+[data-calm] .task.over { border-top: 4px solid var(--edge); }
+[data-calm] .line { padding-left: .6rem; }
+[data-calm] .tick { align-self: center; width: 2rem; height: 2rem; border: 2px solid var(--edge); border-radius: .55rem; }
+[data-calm] :is(.open-task, .btn, .chip, .title) { font-weight: 500; }
+[data-calm] .step { background: none; border: 0; gap: .5rem; padding: .15rem 0; }
+[data-calm] .step + .step { margin-top: 0; }
+[data-calm] .step input[type=text] { border: 1px solid var(--edge); }
+[data-calm] .square { border: 2px solid var(--edge); border-radius: .4rem; }
+[data-calm] .nowstep { background: var(--raised); font-weight: 500; }
+[data-calm] .nowstep:hover { background: var(--hover); }
+[data-calm] .status { background: var(--raised); color: var(--ink); border: 0; }
+
+[data-calm] .infocus::before { background: var(--edge); }
+[data-calm] :is(.time, .what) { font-weight: 500; }
+[data-calm] button.what { border-radius: .6rem; }
+[data-calm] .time:hover { text-decoration-thickness: 1px; }
+[data-calm] body.float .btn { border-radius: .7rem; }
+[data-calm] body.float .btn.stuck { border-radius: 999px; }
+
+/* I'm stuck: quiet, but it keeps its face */
+[data-calm] .btn.stuck.stuck, [data-calm] .question .face-mini { background: var(--quiet); color: var(--onaccent); }
+[data-calm] .btn.stuck.stuck { border-radius: 999px; }
+[data-calm] .btn.stuck.stuck:hover { background: var(--quiet); }
+[data-calm] .face-mini [stroke="#ff8cc6"] { stroke: var(--quiet); }
+[data-calm] .ask { background: var(--surface); border: 0; }
+
+/* The sand watch */
+[data-calm] .watch { color: var(--caps); }
+[data-calm] .watch [fill="#41443e"] { fill: var(--glass); }
+[data-calm] .watch :is([fill="#dcff3e"], [fill="#ff1f8f"], [fill="#7fd6ff"]) { fill: var(--accent); }
+[data-calm] .watch.wet .bottom [fill] { fill: var(--edge); }
+[data-calm] .watch .gear [fill="#dcff3e"] { fill: #d9d8de; }
+[data-calm] .watch .gear :is([stroke="#dcff3e"], [stroke="#ff1f8f"]) { stroke: #d9d8de; }
+[data-calm][data-theme=light] .watch:not(.diving) .asleep { stroke: #37363d; }
+[data-calm] .watch.resting:not(.diving) .asleep { stroke: var(--ink); }
+
+/* A relaxed face with still, half-closed eyes; asleep when paused, as in the other looks */
+[data-calm] .watch :is(.awake, .ooh, .smile) { display: none !important; }
+[data-calm] .watch:not(.resting) .relaxed { display: inline; }
+[data-calm] .lids { fill: var(--caps); }
+
+/* The one thing in colour */
+[data-calm] :is(#go-focus, #export, #look-done) { background: var(--accent); color: var(--onaccent); }
+[data-calm] .ask input[type=text] { border: 2px solid var(--ring); }
+[data-calm] .asking .watch :is([fill="#dcff3e"], [fill="#ff1f8f"], [fill="#7fd6ff"]) { fill: var(--edge); }
+[data-calm] body:has(#view-tasks .ask) #go-focus { background: var(--raised); color: var(--ink); }
+[data-calm] :is(:focus-visible, .top :focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px; box-shadow: none; }
+[data-calm] :is(h1, main):focus { outline: none; }
+
+/* Nothing moves. The sand still sinks, too slowly to notice, and a single drop falls every five minutes. */
+@media (prefers-reduced-motion: no-preference) { [data-calm] .watch.drip .drop { display: inline; animation: drip 3.5s ease-in forwards; } }
+[data-calm] .drop { transform-origin: 100px 124px; }
+@keyframes drip { 0% { transform: translateY(0) scale(.2); opacity: 0; } 25% { transform: translateY(2px); opacity: 1; } 100% { transform: translateY(112px); opacity: 1; } }
+[data-calm] :is(.sway, .fall, .low circle, .high circle, .blink, .look, .hello, .happy .eyes, .snore) { animation: none !important; }
+[data-calm] :is(.fall, .low, .high, .snore) { display: none !important; }
+[data-calm] :is(.face, .shine, .brows) { transition: none; }

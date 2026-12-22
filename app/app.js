@@ -5,6 +5,9 @@
   var state, openId = null, floatWin = null, undoState = null, dragId = null, lastBeat = 0, watch = null, stage = null;
   var stuck = null, stepDraft = {};
   var SHOWTIME = "focuspocus.showtime", showTime = false;
+  /* On the very first visit the app opens with the choice of look. */
+  var first = !window.Look.chosen() && location.hash === "";
+  if (first) { history.replaceState(null, "", "#look"); }
   try { showTime = localStorage.getItem(SHOWTIME) === "yes"; } catch (e) { /* starts hidden */ }
   var $ = function (id) { return document.getElementById(id); };
 
@@ -67,6 +70,7 @@
   /* Tasks */
   function metaParts(t) {
     var g = L.goal(state, t.goalId), out = [];
+    if (state.focus && state.focus.taskId === t.id && (floatWin || state.focus.startedAt)) { out.push(h("span", { class: "infocus", textContent: "In focus" })); }
     if (g) { out.push(h("span", { class: "goal" }, swatch(g.color), h("span", { textContent: g.name }))); }
     if (t.minutes) { out.push(h("span", { textContent: L.duration(t.minutes) })); }
     if (t.steps.length) { out.push(h("span", { textContent: t.steps.filter(function (x) { return x.done; }).length + " of " + t.steps.length + (t.steps.length === 1 ? " step" : " steps") })); }
@@ -126,19 +130,19 @@
   /* "I'm stuck": one question at a time, each answer becomes a step. Only on demand, and nothing leaves this device.
      Answers go in front of the steps that are still open, because those are where the user got stuck. */
   var QUESTIONS = ["What do you need to open or pick up first?", "What comes after that?", "Is anything missing or in the way?"];
-  function focusOn(key) { var e = [].find.call(document.querySelectorAll("[data-f]"), function (x) { return x.getAttribute("data-f") === key; }); if (e) { e.focus(); } }
-  function openStuck(t) {
+  function focusOn(key, inFloat) { var e = [].find.call((inFloat && floatWin ? floatWin.document : document).querySelectorAll("[data-f]"), function (x) { return x.getAttribute("data-f") === key; }); if (e) { e.focus(); } }
+  function openStuck(t, inFloat) {
     var next = L.currentStep(t);
-    stuck = { taskId: t.id, q: 0, before: next ? next.id : null, draft: "", mood: "hello" };
-    hush(); render(); focusOn("answer");
+    stuck = { taskId: t.id, q: 0, before: next ? next.id : null, draft: "", mood: "hello", inFloat: !!inFloat };
+    hush(); render(); focusOn("answer", stuck.inFloat);
   }
-  function closeStuck() { stuck = null; render(); focusOn("stuck"); }
+  function closeStuck() { var inFloat = stuck.inFloat; stuck = null; render(); focusOn("stuck", inFloat); }
   function nextQuestion() {
     if (stuck.q >= QUESTIONS.length - 1) { closeStuck(); return; }
-    stuck.q += 1; stuck.draft = ""; render(); focusOn("answer");
+    stuck.q += 1; stuck.draft = ""; render(); focusOn("answer", stuck.inFloat);
   }
-  function isStuck(t) { return !!stuck && stuck.taskId === t.id; }
-  function stuckButton(t) { return h("button", { type: "button", class: "btn stuck", "data-f": "stuck", onclick: function () { openStuck(t); } }, window.Face(), h("span", { textContent: "I'm stuck" })); }
+  function isStuck(t, inFloat) { return !!stuck && stuck.taskId === t.id && stuck.inFloat === !!inFloat; }
+  function stuckButton(t, inFloat) { return h("button", { type: "button", class: "btn stuck", "data-f": "stuck", onclick: function () { openStuck(t, inFloat); } }, window.Face(), h("span", { textContent: "I'm stuck" })); }
   function stuckPanel(t) {
     var last = stuck.q === QUESTIONS.length - 1, face = window.Face(stuck.mood);
     stuck.mood = "";
@@ -152,7 +156,7 @@
       stuck.mood = "happy";
       if (stuck.q === 0) { stuck.q = 1; }
       act(function () { L.addStep(state, t.id, answer, before); });
-      if (last) { closeStuck(); } else { focusOn("answer"); }
+      if (last) { closeStuck(); } else { focusOn("answer", stuck.inFloat); }
     } },
       h("div", { class: "question" }, face, h("label", { htmlFor: "answer", textContent: QUESTIONS[stuck.q] })), input,
       last ? h("p", { class: "note", textContent: "Your answer goes to the top, so you deal with it first." }) : null,
@@ -221,7 +225,7 @@
     if (sum.minutes && sum.untimed) { parts.push(sum.untimed + " without a time"); }
     $("totals").textContent = parts.join(" + ");
         $("go-focus").hidden = !n;
-    $("go-focus").textContent = state.focus && state.focus.startedAt ? "Back to focus" : "Focus";
+    $("go-focus").textContent = floatWin ? "Show focus window" : state.focus && state.focus.startedAt ? "Back to focus" : "Focus";
   }
   function drawGoalsFirst() { $("goals-first").hidden = L.goalsAreFirst(state, "today"); }
   function drawTasks() {
@@ -244,40 +248,54 @@
     return h("li", { class: "task goalrow" }, col, name, del);
   }
 
-  /* Focus: the sand watch on the page and the one in the small window show the same timer */
+  /* Focus: the sand watch on the page and the one in the focus window show the same timer */
   function timeParts(now) {
     var t = L.find(state, state.focus.taskId), used = L.spent(state, t.id, now), total = (t.minutes || 0) * 60000;
     var p = { t: t, used: used, running: !!state.focus.startedAt, over: !!total && used >= total, left: total ? Math.max(0, 1 - used / total) : 1, extra: total ? Math.max(0, used / total - 1) : 0 };
     p.clock = L.clock(!total ? used : p.over ? used - total : Math.ceil((total - used) / 1000) * 1000);
     p.label = !total ? "so far" : (p.over ? "over " : "left of ") + L.duration(t.minutes);
+    /* Calm: whole minutes only, so nothing ticks. Without minutes there is no end, and the watch rests half full. */
+    p.short = (p.over ? "+" : "") + p.clock;
+    if (window.Look.mode() === "calm") {
+      var min = Math.floor((p.over ? used - total : used) / 60000);
+      p.clock = !total ? L.duration(min) : !p.over ? L.duration(Math.ceil((total - used) / 60000)) : min ? L.duration(min) : "Time's up";
+      if (p.over && !min) { p.label = "after " + L.duration(t.minutes); }
+      p.short = p.clock + (!total || (p.over && !min) ? "" : p.over ? " over" : " left");
+      if (!total) { p.left = 0.5; }
+    }
     p.about = L.duration(!total ? Math.floor(used / 60000) : p.over ? Math.floor((used - total) / 60000) : Math.ceil((total - used) / 60000)) + " " + p.label;
     return p;
   }
   function toggleRun() {
     act(function () { var now = Date.now(); if (state.focus.startedAt) { L.pause(state, now); } else { beat(now); L.start(state, now); } });
   }
-  function focusControls(p) {
-    var alone = L.open(state, "today").length < 2;
-    return h("div", { class: "row" },
+  function mainControls(p, inFloat) {
+    return h("div", { class: "row controls" },
       h("button", { type: "button", class: "btn main", "data-f": "run", textContent: p.running ? "Pause" : "Start", onclick: toggleRun }),
       h("button", { type: "button", class: "btn", "data-f": "done", textContent: "Done", onclick: function () {
         act(function () { L.setDone(state, p.t.id, true, Date.now()); }, "Done: " + p.t.title);
       } }),
-      alone ? null : h("button", { type: "button", class: "btn", "data-f": "skip", textContent: "Skip", onclick: function () { act(function () { L.skip(state, Date.now()); }); } }),
-      h("button", { type: "button", class: "btn", "data-f": "showtime", textContent: showTime ? "Hide time" : "Show time", onclick: function () {
-        showTime = !showTime;
-        try { localStorage.setItem(SHOWTIME, showTime ? "yes" : "no"); } catch (e) { /* lasts until the page closes */ }
-        render();
-      } }),
-      isStuck(p.t) ? null : stuckButton(p.t));
+      isStuck(p.t, inFloat) ? null : stuckButton(p.t, inFloat));
+  }
+  function skipButton() {
+    return L.open(state, "today").length < 2 ? null : h("button", { type: "button", class: "btn quiet", "data-f": "skip", textContent: "Skip", onclick: function () { act(function () { L.skip(state, Date.now()); }); } });
+  }
+  /* "Show time" and the time share one spot: click either to get the other. */
+  function timeSlot(label) {
+    return h("button", { type: "button", class: showTime ? "time" : "btn quiet showtime", "data-f": "showtime", title: showTime ? "Hide time" : null, textContent: showTime ? "" : "Show time", onclick: function () {
+      showTime = !showTime;
+      try { localStorage.setItem(SHOWTIME, showTime ? "yes" : "no"); } catch (e) { /* lasts until the page closes */ }
+      render();
+    } }, showTime ? h("span", { "data-clock": "" }) : null, showTime && label ? h("small", { "data-label": "" }) : null, showTime ? h("span", { class: "offscreen", textContent: ", hide time" }) : null);
   }
   /* The watch is built once, so its movement carries on when the text under it is redrawn. */
   function makeStage() {
     var w = window.Watch(document, toggleRun, "watch"), info = h("div", { class: "stageinfo" });
     return { el: h("div", { class: "stage" }, w.el, info), watch: w, info: info };
   }
+  /* The big page: for phones, and when the browser blocks the focus window. */
   function drawFocus() {
-    var page = $("view-focus"), leave = h("a", { class: "btn quiet", href: "#tasks", "data-f": "leave", textContent: "Back to the list" });
+    var page = $("view-focus"), leave = h("a", { class: "btn quiet", href: "#tasks", "data-f": "leave", textContent: "See Task List" });
     if (!state.focus) {
       page.replaceChildren(h("div", { class: "focusbox" }, h("h1", { tabIndex: -1 }, h("span", { class: "hl", textContent: "All done" })), h("p", { class: "lead", textContent: "Nothing left in Today." }), leave));
       return;
@@ -285,19 +303,20 @@
     stage = stage || makeStage();
     if (!page.contains(stage.el)) { page.replaceChildren(stage.el); }
     var p = timeParts(Date.now()), g = L.goal(state, p.t.goalId), kids = [
-      showTime ? h("p", { class: "time", role: "timer" }, h("span", { "data-clock": "" }), h("small", { "data-label": "" })) : null,
+      timeSlot(true),
       h("h1", { tabIndex: -1, textContent: p.t.title }),
       g ? h("p", { class: "goal" }, swatch(g.color), h("span", { textContent: "Goal: " + g.name })) : null,
       stepsInFocus(p.t),
       p.t.note ? h("p", { class: "focusnote", textContent: p.t.note }) : null,
-      focusControls(p),
-      h("div", { class: "row" }, matchMedia("(hover: hover)").matches ? h("button", { type: "button", class: "btn quiet", "data-f": "float", textContent: floatWin ? "Close small window" : "Small window", onclick: toggleFloat }) : null, leave)];
+      mainControls(p),
+      h("div", { class: "row" }, skipButton(), hasWindows() ? h("button", { type: "button", class: "btn quiet", "data-f": "float", textContent: floatWin ? "Close focus window" : "Open focus window", onclick: function () { if (floatWin) { floatWin.close(); } else { openFloat(); } } }) : null, leave)];
     stage.info.replaceChildren.apply(stage.info, kids.filter(Boolean));
     stage.el.classList.toggle("asking", isStuck(p.t));
     paintFocus(p);
   }
+  var DROP_MS = 5 * 60000;
   function watchState(p) {
-    return { left: p.left, extra: p.extra, running: p.running, started: p.used > 0, name: (p.running ? "Pause" : "Start") + ": " + p.t.title + ", " + p.about };
+    return { left: p.left, extra: p.extra, running: p.running, started: p.used > 0, task: p.t.id, beat: window.Look.mode() === "calm" && !p.over ? Math.floor(p.used / DROP_MS) : null, name: (p.running ? "Pause" : "Start") + ": " + p.t.title + ", " + p.about };
   }
   function paintFocus(p) {
     if (!stage) { return; }
@@ -305,42 +324,122 @@
     stage.watch.update(watchState(p));
     if (c) { c.textContent = p.clock; stage.info.querySelector("[data-label]").textContent = p.label; }
   }
+  /* The focus window. While the timer runs, its buttons show only on pointing at it or by keyboard. */
   function drawFloat() {
     if (!floatWin) { return; }
     if (!state.focus) { floatWin.close(); return; }
-    paintFloat(timeParts(Date.now()));
-    floatWin.document.title = L.find(state, state.focus.taskId).title;
+    var p = timeParts(Date.now()), d = floatWin.document, asking = isStuck(p.t, true), now = L.currentStep(p.t);
+    keepFocus(d, function () {
+      var what = now && !asking ? h("button", { type: "button", class: "what", "data-f": "nowstep", title: p.t.title, "aria-label": "Step done: " + now.title, onclick: function () {
+        act(function () { L.editStep(state, p.t.id, now.id, { done: true }); }, "Step done: " + now.title);
+      } }, h("span", { class: "square", "aria-hidden": "true" }), h("span", { class: "words", textContent: now.title })) : h("p", { class: "what", title: p.t.title }, h("span", { class: "words", textContent: p.t.title }));
+      var kids = asking ? [what, stuckPanel(p.t)] : [timeSlot(false), what, mainControls(p, true)], skip = asking ? null : skipButton();
+      if (skip) { skip.classList.remove("quiet"); kids[2].insertBefore(skip, kids[2].lastChild); }
+      d.querySelector(".floatinfo").replaceChildren.apply(d.querySelector(".floatinfo"), kids);
+    });
+    d.body.classList.toggle("asking", asking);
+    d.body.classList.toggle("busy", p.running && !asking);
+    d.title = p.t.title;
+    paintFloat(p);
   }
   function paintFloat(p) {
     if (!floatWin) { return; }
-    watch.update(Object.assign(watchState(p), { clock: (p.over ? "+" : "") + p.clock, what: (L.currentStep(p.t) || p.t).title }));
+    var c = floatWin.document.querySelector("[data-clock]");
+    watch.update(watchState(p));
+    if (c) { c.textContent = p.short; }
   }
-  /* Chromium browsers can keep this window on top. Elsewhere it is an ordinary small window. */
-  async function toggleFloat() {
-    if (floatWin) { floatWin.close(); return; }
-    var w = null, size = { width: 240, height: 340 };
+  /* The focus window follows dark, light and Calm, also when they change while it is open. */
+  function copyLook(doc) {
+    var from = document.documentElement;
+    doc.documentElement.setAttribute("data-theme", from.getAttribute("data-theme"));
+    doc.documentElement.toggleAttribute("data-calm", from.hasAttribute("data-calm"));
+  }
+  new MutationObserver(function () { if (floatWin) { copyLook(floatWin.document); } render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-calm"] });
+  function hasWindows() { return matchMedia("(hover: hover)").matches; }
+  /* Some systems keep this window on top by themselves, others only when the user says so (Alt+Space on Linux).
+     Opening it again brings it back when it is hidden behind other windows. */
+  async function openFloat() {
+    var w = null, size = { width: 330, height: 430 };
+    L.openFocus(state); save();
+    if (!state.focus) { return; }
+    if (floatWin) { floatWin.close(); floatWin = null; }
     try { if (window.documentPictureInPicture) { w = await window.documentPictureInPicture.requestWindow(size); } } catch (e) { w = null; }
     if (!w) { w = window.open("", "fokues-small", "popup,width=" + size.width + ",height=" + size.height); }
-    if (!w) { say("The browser blocked the small window. Allow pop-ups for this page and try again."); return; }
+    if (!w) {
+      location.hash = "focus"; render();
+      say("The browser blocked the focus window, so here is the big one. Allow pop-ups for this page to use the small one.");
+      return;
+    }
     w.document.documentElement.lang = "en";
-    w.document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme"));
+    copyLook(w.document);
     w.document.head.replaceChildren();
-    ["neon-blocks.css", "app.css"].forEach(function (f) { w.document.head.append(h("link", { rel: "stylesheet", href: new URL(f, location.href).href })); });
+    ["neon-blocks.css", "app.css", "calm.css"].forEach(function (f) { w.document.head.append(h("link", { rel: "stylesheet", href: new URL(f, location.href).href })); });
     w.document.body.className = "float";
     watch = window.Watch(w.document, toggleRun);
-    w.document.body.replaceChildren(watch.el);
+    w.document.body.replaceChildren(watch.el, h("div", { class: "floatinfo" }));
     floatWin = w;
+    ["pointerdown", "keydown"].forEach(function (n) { w.addEventListener(n, noticed, true); });
     /* Its own clock: browsers slow down timers of a tab in the background. */
     w.setInterval(tickTime, 1000);
-    w.addEventListener("pagehide", function () { if (floatWin === w) { floatWin = null; if (view() === "focus") { render(); } } });
+    w.addEventListener("pagehide", function () { if (floatWin === w) { floatWin = null; if (stuck && stuck.inFloat) { stuck = null; } render(); } });
     render();
+    hint();
   }
+  /* Shown until the user closes it once with "Got it". */
+  function hint() {
+    var KEY_HINT = "focuspocus.tophint";
+    try { if (localStorage.getItem(KEY_HINT) === "seen") { return; } } catch (e) { return; }
+    say("Focus window hidden behind others? Click it, press Alt+Space and choose \"Always on Top\".");
+    var ok = $("status").lastChild;
+    ok.textContent = "Got it";
+    ok.addEventListener("click", function () { try { localStorage.setItem(KEY_HINT, "seen"); } catch (e) { /* shows again next time */ } });
+  }
+  /* Time is up: ring once, then again after 2 and 10 minutes unless the user has noticed.
+     Only rings for a task this page has seen running with time left, so opening an old one stays quiet. */
+  var REMIND_MS = [0, 2 * 60000, 10 * 60000], armed = null, waiting = null;
+  function noticed() { if (waiting && waiting.stage > 0) { waiting = null; } }
+  function timeUp(p) {
+    if (!p.t.minutes || !p.over) { armed = p.t.minutes ? p.t.id : null; waiting = null; return; }
+    if (armed === p.t.id) { waiting = { id: p.t.id, stage: 0 }; armed = null; }
+    if (!waiting || waiting.id !== p.t.id) { waiting = null; return; }
+    var late = p.used - p.t.minutes * 60000, due = waiting.stage;
+    while (due < REMIND_MS.length && late >= REMIND_MS[due]) { due += 1; }
+    if (due === waiting.stage) { return; }
+    waiting = { id: p.t.id, stage: due };
+    ring(p.t, due);
+    if (due === REMIND_MS.length) { waiting = null; }
+  }
+  function ring(t, due) {
+    /* With foküs open in two tabs, only the first one rings. */
+    var mark = t.id + ":" + state.focus.startedAt + ":" + due;
+    try { if (localStorage.getItem("focuspocus.rang") === mark) { return; } localStorage.setItem("focuspocus.rang", mark); } catch (e) { /* rings in both */ }
+    var calm = window.Look.mode() === "calm";
+    window.Chime.ring(t.title, window.Look.mode(), function () { noticed(); location.hash = "focus"; });
+    $("announce").textContent = "";
+    setTimeout(function () { $("announce").textContent = "Time's up: " + t.title; }, 50);
+    if (!calm) { if (stage) { stage.watch.hop(); } if (floatWin) { watch.hop(); } }
+  }
+  ["pointerdown", "keydown"].forEach(function (n) { addEventListener(n, noticed, true); });
+  function drawSettings() {
+    $("set-sound").checked = window.Chime.soundOn();
+    $("set-notify").checked = window.Chime.notifyOn();
+    $("notify-row").hidden = !window.Chime.canNotify();
+  }
+  $("set-sound").addEventListener("change", function (e) { window.Chime.setSound(e.target.checked); });
+  $("listen").addEventListener("click", async function () { if (!await window.Chime.play(window.Look.mode())) { say("Your browser did not play the sound."); } });
+  $("set-notify").addEventListener("change", async function (e) {
+    var on = e.target.checked, answer = on ? await Notification.requestPermission() : "";
+    window.Chime.setNotify(on && answer === "granted");
+    $("notify-text").textContent = on && answer !== "granted" ? "Your browser did not allow it. You can change that in its settings for this page." : "You see it in other programs too. Your browser will ask for permission.";
+    drawSettings();
+  });
   function tickTime() {
     var now = Date.now();
     if (state.focus && state.focus.startedAt) {
       if (L.recover(state, lastTick(), now)) { save(); render(); say("The timer was paused while the app was closed or asleep."); return; }
       if (now - lastBeat > 10000) { beat(now); }
       var p = timeParts(now);
+      timeUp(p);
       paintFocus(p);
       paintFloat(p);
     }
@@ -349,11 +448,11 @@
   }
 
   /* Pages */
-  function view() { var v = location.hash.slice(1); return ["goals", "backup", "focus"].indexOf(v) >= 0 ? v : "tasks"; }
+  function view() { var v = location.hash.slice(1); return ["goals", "backup", "focus", "look"].indexOf(v) >= 0 ? v : "tasks"; }
   function title() {
-    var v = view(), name = { tasks: "Tasks", goals: "Goals", backup: "Backup", focus: "Focus" }[v];
+    var v = view(), name = { tasks: "Tasks", goals: "Goals", backup: "Backup", focus: "Focus", look: "Look" }[v];
     var running = state.focus && state.focus.startedAt, p = running ? timeParts(Date.now()) : null;
-    document.title = (p ? (showTime ? p.clock + " " : "") + p.t.title : name) + " | " + window.APP_NAME;
+    document.title = (p ? (showTime ? p.clock + " " : p.over ? "Time's up: " : "") + p.t.title : name) + " | " + window.APP_NAME;
   }
   function headingFocus() { var x = document.querySelector("#view-" + view() + " h1"); if (x) { x.focus({ preventScroll: true }); } }
   function keepFocus(doc, draw) {
@@ -367,12 +466,15 @@
   function render() {
     var v = view();
     keepFocus(document, function () {
-      ["tasks", "goals", "backup", "focus"].forEach(function (n) { $("view-" + n).hidden = n !== v; });
+      ["tasks", "goals", "backup", "focus", "look"].forEach(function (n) { $("view-" + n).hidden = n !== v; });
       document.body.classList.toggle("focusing", v === "focus");
+      document.body.classList.toggle("first", v === "look" && first);
+      $("look-done").textContent = first ? "Continue" : "See Task List";
       document.querySelectorAll(".top nav a").forEach(function (a) { if (a.hash === "#" + v) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); } });
       if (v === "tasks") { drawTasks(); }
       if (v === "goals") { $("list-goals").replaceChildren.apply($("list-goals"), state.goals.map(goalRow)); }
       if (v === "focus") { drawFocus(); }
+      if (v === "look") { drawSettings(); }
     });
     drawFloat();
     title();
@@ -394,9 +496,10 @@
   onAdd("add-today", "new-today", function (v) { L.addTask(state, v, "today"); });
   onAdd("add-later", "new-later", function (v) { L.addTask(state, v, "later"); });
   onAdd("add-goal", "new-goal", function (v) { L.addGoal(state, v, $("new-color").value); });
-  $("go-focus").addEventListener("click", function () { location.hash = "focus"; });
+  $("go-focus").addEventListener("click", function () { if (hasWindows()) { openFloat(); } else { location.hash = "focus"; } });
   $("goals-first").addEventListener("click", function () { act(function () { L.goalsFirst(state, "today"); }, "Goal tasks moved to the top."); headingFocus(); });
   $("clear-done").addEventListener("click", function () { act(function () { L.clearDone(state); }, "Cleared done tasks."); headingFocus(); });
+  $("look-done").addEventListener("click", function () { window.Look.set(window.Look.mode()); first = false; location.hash = "tasks"; });
   $("export").addEventListener("click", function () {
     var copy = L.clone(state), d = new Date();
     copy.focus = null;
@@ -426,5 +529,6 @@
   if (L.recover(state, lastTick(), Date.now())) { save(); say("The timer was paused while the app was closed or asleep."); }
   if (view() === "focus" && !state.focus) { L.openFocus(state); save(); }
   render();
-  setInterval(tickTime, 1000);
+  try { var ticker = new Worker("ticker.js"); ticker.onmessage = tickTime; ticker.onerror = function () { setInterval(tickTime, 1000); }; }
+  catch (e) { setInterval(tickTime, 1000); }
 })();

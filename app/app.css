@@ -3,6 +3,27 @@ main { max-width: 44rem; padding-bottom: 9rem; }
 [hidden] { display: none !important; }
 section > * + * { margin-top: 1rem; }
 .top .brand { text-transform: none; letter-spacing: 0; font-size: 1.5rem; line-height: 1.2; }
+.top a.theme { display: block; padding: .5rem; }
+.top a.theme:hover { color: var(--black); }
+.looks { border: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.lookcard { display: flex; flex-direction: column; gap: .9rem; border: var(--line); background: var(--surface); padding: 1rem; cursor: pointer; position: relative; }
+.lookcard input { position: absolute; z-index: 1; top: 1.6rem; left: 1.6rem; width: 1.4rem; height: 1.4rem; accent-color: var(--pink); }
+.lookcard:has(input:checked) { box-shadow: 0 0 0 4px var(--pink); }
+.lookcard strong { display: block; font-size: 1.2rem; }
+.lookcard small { display: block; font-size: .95rem; color: var(--grey); }
+.settings { border: var(--line); background: var(--surface); padding: .5rem 1rem; }
+.setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .4rem 0; }
+.setting .choice { flex: 1 1 14rem; font-weight: 700; }
+.setting .choice:has(input:checked) { --ink: inherit; --grey: inherit; background: none; color: inherit; color-scheme: inherit; }
+.setting .choice input { accent-color: var(--pink); }
+.setting small { color: var(--grey); }
+.preview { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: .4rem; height: 7.5rem; padding: .8rem; border: 2px solid var(--grey); }
+.preview i { display: block; width: 100%; height: 1rem; border: 2px solid; }
+.preview i:first-child { width: 45%; height: 1.4rem; margin-bottom: auto; border: 0; }
+.lookcard.dark .preview { background: #111; } .lookcard.dark i { border-color: #f3f3f3; } .lookcard.dark i:first-child { background: #dcff3e; }
+.lookcard.light .preview { background: #f3f3f3; } .lookcard.light i { border-color: #111; } .lookcard.light i:first-child { background: #ff1f8f; }
+.lookcard.calm .preview { background: #232326; } .lookcard.calm i { border: 0; border-radius: .4rem; background: #3b3b41; } .lookcard.calm i:first-child { background: #c8b8ee; }
+[data-theme=light] .lookcard.calm .preview { background: #e9e9ec; } [data-theme=light] .lookcard.calm i { background: #cfced6; } [data-theme=light] .lookcard.calm i:first-child { background: #c8b8ee; }
 .top [aria-current] { background: var(--lime); color: var(--black); padding: .35rem .6rem; font-weight: 700; }
 .add { display: flex; gap: .6rem; }
 .add input[type=text] { flex: 1; min-width: 0; margin: 0; }
@@ -95,32 +116,55 @@ summary { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; pa
 .signs { display: flex; margin-left: auto; }
 .edit .btn.sign { width: 2.75rem; padding: 0; border-color: transparent; background: none; font-size: 1.2rem; }
 .edit .btn.sign:hover { background: var(--lime); }
-.time { font-size: clamp(2.6rem, 9vw, 4rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.time { font: inherit; font-size: clamp(2.6rem, 9vw, 4rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; background: none; border: 0; color: inherit; padding: 0 .4rem; cursor: pointer; }
+.time:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .time small { display: block; font-size: 1.05rem; font-weight: 500; line-height: 1.5; color: var(--grey); }
+.stageinfo > .time, .stageinfo > .showtime { display: block; margin-inline: auto; }
+.infocus { font-weight: 700; color: var(--ink); }
+.infocus::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; background: var(--pink); border-radius: 50%; }
 .focusnote { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 40rem; margin-inline: auto; color: var(--grey); }
 .status { z-index: 3; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .status:empty { display: none; }
 .status button { font: inherit; font-weight: 700; background: none; color: inherit; border: 0; text-decoration: underline; min-height: 2rem; cursor: pointer; }
-body.focusing .top, body.focusing .skip { display: none; }
-/* Small window: the sand watch, the numbers and one line with the task. The whole watch is one button. */
-body.float { overflow: hidden; height: 100vh; display: flex; align-items: center; justify-content: center; }
-.watch { --name: clamp(.9rem, 5vh, 1.6rem); background: none; border: 0; padding: .4rem .8rem; color: var(--ink); --size: clamp(1.4rem, min(11vh, 18vw), 5rem); font: 700 var(--size)/1.2 "Space Grotesk", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+body.focusing .top, body.focusing .skip, body.first .top, body.first .skip { display: none; }
+.watch { background: none; border: 0; padding: .4rem .8rem; color: var(--ink); cursor: pointer; }
 .watch:focus-visible { outline-offset: -4px; box-shadow: none; }
-.watch svg { display: block; margin: 0 auto .4rem; height: calc(100vh - 1.2 * var(--size) - 1.3 * var(--name) - 1.6rem); min-height: 5rem; max-width: 100%; }
-.watch span { display: block; }
-.watch span:empty { display: none; }
-.watch .what { font-size: var(--name); line-height: 1.3; max-width: calc(100vw - 1.6rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.watch:not(.running) .clock { color: var(--grey); }
+.watch svg { display: block; margin: 0 auto; max-width: 100%; }
+/* The focus window: everything scales with it, the watch takes the room that is left. */
+body.float { overflow: hidden; height: 100vh; padding: .7rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; }
+.float .watch { flex: 1 1 0; min-height: 0; padding: 0 .5rem; }
+.float .watch svg { height: 100%; }
+.floatinfo { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.float .time { font-size: clamp(1.4rem, min(9vh, 12vw), 5rem); }
+.float .what { font: inherit; font-size: clamp(1rem, 4.6vh, 1.8rem); font-weight: 700; line-height: 1.3; max-width: 100%; display: flex; align-items: center; gap: .6rem; background: none; border: 0; color: inherit; padding: .2rem .4rem; }
+.words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+button.what { cursor: pointer; text-align: left; }
+button.what:hover { background: var(--lime); color: var(--black); }
+.float .square { width: 1.2rem; height: 1.2rem; }
+.float .controls { flex-wrap: nowrap; justify-content: center; gap: .35rem; margin-top: .2rem; }
+.float .btn { padding: .25rem .55rem; min-height: 2.25rem; font-size: .925rem; white-space: nowrap; }
+.float .btn.stuck.stuck { padding: .1rem .6rem .1rem .4rem; gap: .3rem; }
+.float .controls .face-mini { width: 1.9rem; height: 1.45rem; }
+@media (max-width: 325px) { .float .controls { flex-wrap: wrap; } .float .controls .face-mini { display: none; } .float .controls .btn, .float .controls .btn.stuck.stuck { padding: .15rem .5rem; min-height: 2rem; font-size: .85rem; } .float .words { -webkit-line-clamp: 1; } }
+.busy .controls, .busy .showtime { opacity: 0; }
+.busy:is(:hover, :focus-within) :is(.controls, .showtime) { opacity: 1; }
+.float.asking .watch { flex-basis: 3rem; }
+.float .ask { width: 100%; padding: .7rem; }
+.float .ask label { font-size: 1.05rem; }
+.float .ask .row { gap: .35rem; }
+.float .ask > * + * { margin-top: .6rem; }
 .fall { stroke-dasharray: 0 12; animation: fall .7s linear infinite; visibility: hidden; }
 .running:not(.empty) .fall { visibility: visible; }
 .sway { animation: sway 3s linear infinite paused; }
 .running .sway { animation-play-state: running; }
 .blink { transform-origin: 100px 188px; animation: blink 5s infinite; }
-.asleep, .smile, .resting .awake, .resting .ooh, .empty .ooh { display: none; }
+.drop, .relaxed, .asleep, .smile, .resting .awake, .resting .ooh, .empty .ooh { display: none; }
 .resting .asleep, .empty:not(.resting) .smile { display: inline; }
 @keyframes fall { to { stroke-dashoffset: -12; } }
 @keyframes sway { to { transform: translateX(-60px); } }
 @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+@keyframes hop { 0%, 100% { transform: none; } 15% { transform: scale(1.06, .92); } 40% { transform: translateY(-9%) scale(.97, 1.04) rotate(-3deg); } 65% { transform: scale(1.04, .95) rotate(1deg); } 82% { transform: translateY(-2%); } }
+@media (prefers-reduced-motion: no-preference) { .watch.hop svg { animation: hop .7s ease-out; transform-origin: 50% 100%; } }
 @media (prefers-reduced-motion: no-preference) { .running .sandtop, .running .bottom { transition: transform 1s linear; } }
 @media (prefers-reduced-motion: reduce) { .sway, .fall, .blink { animation: none; } }
 /* Over time: water rises and the face goes diving */
@@ -149,3 +193,5 @@ body.float { overflow: hidden; height: 100vh; display: flex; align-items: center
 @media (max-width: 40rem) { .status:not(:empty) { right: 1rem; } }
 @media (prefers-reduced-motion: no-preference) { .hl { transition: transform .2s; } .hl:hover { transform: rotate(1.2deg); } }
 #totals { min-height: 1.5em; }
+/* On the big Focus page the buttons sit low, so messages go to the top. */
+body:has(#view-focus:not([hidden])) .status:not(:empty) { bottom: auto; top: 1rem; }
