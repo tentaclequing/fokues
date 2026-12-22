@@ -92,3 +92,8 @@
 [data-calm] :is(.face, .shine, .brows) { transition: none; }
 
 [data-calm] .maker summary span { filter: grayscale(1); }
+
+/* The intro: only the sand is lavender, so the button below stays grey */
+[data-calm] .arrow { stroke: var(--edge); }
+[data-calm] .bulb .glow { fill: var(--hover); stroke: none; }
+[data-calm] body.hi #look-done { background: var(--raised); color: var(--ink); }

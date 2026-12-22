@@ -1,3 +1,5 @@
+/* Everything is sized in rem, so on bigger screens the whole page grows with this one line. Phones and the focus window stay as they are. */
+@media (min-width: 56rem) { html { font-size: clamp(100%, 62.5% + .67vw, 150%); } }
 /* Additions to Neon Blocks for this app. */
 main { max-width: 44rem; padding-bottom: 9rem; }
 [hidden] { display: none !important; }
@@ -22,6 +24,24 @@ section > * + * { margin-top: 1rem; }
 .lookcard small { display: block; font-size: .95rem; color: var(--grey); }
 .legal { display: flex; gap: 1.5rem; margin-top: 3rem; font-size: .95rem; }
 .legal a { color: var(--grey); padding: .4rem 0; }
+/* The intro */
+.hello { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(1rem, 5vw, 3rem); margin-bottom: 1rem; }
+.hello .watch { padding: 0; }
+.hello .watch svg { height: clamp(11rem, 34vw, 19rem); }
+.hello .watch .ooh { display: none; }
+.hello .watch .smile { display: inline; }
+.hello .lead { margin-top: .8rem; }
+.start { display: flex; align-items: flex-end; gap: .6rem; margin-top: 1.4rem; }
+.handline { width: clamp(9.5rem, 40vw, 17rem); height: auto; fill: currentColor; transform: rotate(-3deg); }
+.arrow { flex: none; width: clamp(3rem, 11vw, 5rem); height: auto; margin-bottom: -1.6rem; fill: none; stroke: var(--lime); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme=light] .arrow { stroke: var(--pink); }
+@media (max-width: 40rem) { .hello { margin-bottom: 1.8rem; } .arrow { margin-bottom: -.4rem; } }
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(.6rem) rotate(2deg); } }
+@media (prefers-reduced-motion: no-preference) { html:not([data-calm]) .arrow { animation: nudge 1.8s ease-in-out infinite; } }
+.hint { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; max-width: none; }
+.bulb { flex: none; width: 2.6rem; height: auto; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.bulb .glow { fill: var(--lime); stroke: #111; }
+[data-theme=dark] .bulb .glow { stroke: none; }
 /* The privacy page */
 .reading { line-height: 1.6; }
 .reading h2 { margin-top: 2.2rem; }

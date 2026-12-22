@@ -7,7 +7,7 @@
   var SHOWTIME = "focuspocus.showtime", showTime = false;
   /* On the very first visit the app opens with the choice of look. */
   var first = !window.Look.chosen() && location.hash === "";
-  if (first) { history.replaceState(null, "", "#look"); }
+  if (first) { history.replaceState(null, "", "#hello"); }
   try { showTime = localStorage.getItem(SHOWTIME) === "yes"; } catch (e) { /* starts hidden */ }
   var $ = function (id) { return document.getElementById(id); };
 
@@ -469,13 +469,13 @@
   }
 
   /* Pages */
-  function view() { var v = location.hash.slice(1); return ["goals", "backup", "focus", "look"].indexOf(v) >= 0 ? v : "tasks"; }
+  function view() { var v = location.hash.slice(1); return ["goals", "backup", "focus", "look", "hello"].indexOf(v) >= 0 ? v : "tasks"; }
   function title() {
     var v = view(), name = { tasks: "Tasks", goals: "Goals", backup: "Backup", focus: "Focus", look: "Look" }[v];
     var running = state.focus && state.focus.startedAt, p = running ? timeParts(Date.now()) : null;
     document.title = (p ? (showTime ? p.clock + " " : p.over ? "Time's up: " : "") + p.t.title : name) + " | " + window.APP_NAME;
   }
-  function headingFocus() { var x = document.querySelector("#view-" + view() + " h1"); if (x) { x.focus({ preventScroll: true }); } }
+  function headingFocus() { var x = document.querySelector(view() === "hello" ? "#intro h1" : view() === "look" ? "#look-title" : "#view-" + view() + " h1"); if (x) { x.focus({ preventScroll: true }); } }
   function keepFocus(doc, draw) {
     var key = doc.activeElement && doc.activeElement.getAttribute("data-f");
     draw();
@@ -484,18 +484,28 @@
       if (e) { e.focus(); } else if (doc === document) { headingFocus(); }
     }
   }
+  /* The intro: the sand watch says hello above the choice of look. */
+  function drawHello() {
+    if ($("hello-watch").firstChild) { return; }
+    var w = window.Watch(document, function () {}, "hello");
+    w.update({ left: .62, extra: 0, running: true, started: true, beat: null, task: null, name: "" });
+    $("hello-watch").append(w.el);
+  }
   function render() {
     var v = view();
     keepFocus(document, function () {
-      ["tasks", "goals", "backup", "focus", "look"].forEach(function (n) { $("view-" + n).hidden = n !== v; });
+      ["tasks", "goals", "backup", "focus", "look"].forEach(function (n) { $("view-" + n).hidden = n !== v && !(n === "look" && v === "hello"); });
+      $("intro").hidden = v !== "hello"; $("look-title").hidden = v === "hello";
+      document.body.classList.toggle("hi", v === "hello");
       document.body.classList.toggle("focusing", v === "focus");
-      document.body.classList.toggle("first", v === "look" && first);
+      document.body.classList.toggle("first", (v === "hello" || v === "look") && first);
       $("look-done").textContent = first ? "Continue" : "See Task List";
       document.querySelectorAll(".top nav a").forEach(function (a) { if (a.hash === "#" + v) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); } });
       if (v === "tasks") { drawTasks(); }
       if (v === "goals") { $("list-goals").replaceChildren.apply($("list-goals"), state.goals.map(goalRow)); }
       if (v === "focus") { drawFocus(); }
-      if (v === "look") { drawSettings(); }
+      if (v === "look" || v === "hello") { drawSettings(); }
+      if (v === "hello") { drawHello(); }
     });
     drawFloat();
     title();
