@@ -2,6 +2,7 @@
 MEMORY.md
 
 # Backups saved from the app hold personal tasks
+fokues-*.json
 focuspocus-*.json
 
 node_modules/

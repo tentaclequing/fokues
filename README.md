@@ -1,9 +1,9 @@
-# Focuspocus
+# foküs
 
-A small personal task app: one task at a time, optionally linked to a long-term goal. The working name is set in `app/config.js`. Scope and build order: [SPEC.md](SPEC.md).
+A small personal task app: one task at a time, optionally linked to a long-term goal. Written in small letters; "fokues" in folders, file names and web addresses. The name is set in `app/config.js`. Scope and build order: [SPEC.md](SPEC.md).
 
 ## Start
-`bash ~/work/focuspocus/start.sh`, then open http://localhost:8137/. Only this computer can reach it.
+`bash ~/work/fokues/start.sh`, then open http://localhost:8137/. Only this computer can reach it.
 
 Tasks are stored in the browser you use, for that exact address. Another browser starts empty. Move data with Backup.
 

@@ -1,6 +1,6 @@
-# Focuspocus: one-page spec
+# foküs: one-page spec
 
-Status: approved 2026-12-22. Part 1 of the build order is built. "Focuspocus" is the working name.
+Status: approved 2026-12-22. Part 1 of the build order is built. Renamed from "Focuspocus" to "foküs" on 2026-12-22 ("fokues" where ü can cause trouble).
 
 ## Why
 Most task apps grow into projects, milestones and settings, and then get abandoned. This one stays simple: see one task, do it, and know which long-term goal it helps.

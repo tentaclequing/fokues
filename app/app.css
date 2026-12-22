@@ -2,6 +2,7 @@
 main { max-width: 44rem; padding-bottom: 9rem; }
 [hidden] { display: none !important; }
 section > * + * { margin-top: 1rem; }
+.top .brand { text-transform: none; letter-spacing: 0; font-size: 1.5rem; line-height: 1.2; }
 .top [aria-current] { background: var(--lime); color: var(--black); padding: .35rem .6rem; font-weight: 700; }
 .add { display: flex; gap: .6rem; }
 .add input[type=text] { flex: 1; min-width: 0; margin: 0; }

@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  /* The storage names keep the app's first name on purpose: changing them would hide the saved tasks. */
   var L = window.Logic, KEY = "focuspocus.data", TICK = "focuspocus.tick";
   var state, openId = null, floatWin = null, undoState = null, dragId = null, lastBeat = 0, watch = null, stage = null;
   var SHOWTIME = "focuspocus.showtime", showTime = false;
@@ -234,7 +235,7 @@
     if (floatWin) { floatWin.close(); return; }
     var w = null, size = { width: 240, height: 340 };
     try { if (window.documentPictureInPicture) { w = await window.documentPictureInPicture.requestWindow(size); } } catch (e) { w = null; }
-    if (!w) { w = window.open("", "focuspocus-small", "popup,width=" + size.width + ",height=" + size.height); }
+    if (!w) { w = window.open("", "fokues-small", "popup,width=" + size.width + ",height=" + size.height); }
     if (!w) { say("The browser blocked the small window. Allow pop-ups for this page and try again."); return; }
     w.document.documentElement.lang = "en";
     w.document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme"));
@@ -317,7 +318,7 @@
     copy.tasks.forEach(function (t) { t.spentMs = L.spent(state, t.id, d.getTime()); });
     var url = URL.createObjectURL(new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" }));
     var day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    h("a", { href: url, download: window.APP_NAME.toLowerCase() + "-" + day + ".json" }).click();
+    h("a", { href: url, download: window.APP_FILE + "-" + day + ".json" }).click();
     setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
   });
   $("import").addEventListener("change", async function (e) {
