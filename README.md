@@ -11,6 +11,7 @@ Tasks are stored in the browser you use, for that exact address. Another browser
 - `app/logic.js`: rules and data, no page code
 - `app/app.js`, `app/app.css`, `app/index.html`: the interface
 - `app/watch.js`: the sand watch, on the Focus page and in the small window
+- `app/face.js`: the little face on "I'm stuck"
 - `app/neon-blocks.css`, `app/theme.js`, `app/fonts/`: Neon Blocks template (dark by default)
 
 No build step, no dependencies, no network requests.

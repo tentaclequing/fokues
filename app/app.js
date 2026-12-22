@@ -129,7 +129,7 @@
   function focusOn(key) { var e = [].find.call(document.querySelectorAll("[data-f]"), function (x) { return x.getAttribute("data-f") === key; }); if (e) { e.focus(); } }
   function openStuck(t) {
     var next = L.currentStep(t);
-    stuck = { taskId: t.id, q: 0, before: next ? next.id : null, draft: "" };
+    stuck = { taskId: t.id, q: 0, before: next ? next.id : null, draft: "", mood: "hello" };
     hush(); render(); focusOn("answer");
   }
   function closeStuck() { stuck = null; render(); focusOn("stuck"); }
@@ -138,9 +138,10 @@
     stuck.q += 1; stuck.draft = ""; render(); focusOn("answer");
   }
   function isStuck(t) { return !!stuck && stuck.taskId === t.id; }
-  function stuckButton(t) { return h("button", { type: "button", class: "btn", "data-f": "stuck", textContent: "I'm stuck", onclick: function () { openStuck(t); } }); }
+  function stuckButton(t) { return h("button", { type: "button", class: "btn stuck", "data-f": "stuck", onclick: function () { openStuck(t); } }, window.Face(), h("span", { textContent: "I'm stuck" })); }
   function stuckPanel(t) {
-    var last = stuck.q === QUESTIONS.length - 1;
+    var last = stuck.q === QUESTIONS.length - 1, face = window.Face(stuck.mood);
+    stuck.mood = "";
     var input = h("input", { type: "text", id: "answer", "data-f": "answer", maxLength: 300, autocomplete: "off", value: stuck.draft, oninput: function () { stuck.draft = input.value; } });
     return h("form", { class: "ask", onkeydown: function (e) { if (e.key === "Escape") { e.preventDefault(); closeStuck(); } }, onsubmit: function (e) {
       e.preventDefault();
@@ -148,11 +149,12 @@
       if (!answer.trim()) { nextQuestion(); return; }
       var first = L.currentStep(t), before = last ? first && first.id : stuck.before;
       stuck.draft = "";
+      stuck.mood = "happy";
       if (stuck.q === 0) { stuck.q = 1; }
       act(function () { L.addStep(state, t.id, answer, before); });
       if (last) { closeStuck(); } else { focusOn("answer"); }
     } },
-      h("label", { htmlFor: "answer", textContent: QUESTIONS[stuck.q] }), input,
+      h("div", { class: "question" }, face, h("label", { htmlFor: "answer", textContent: QUESTIONS[stuck.q] })), input,
       last ? h("p", { class: "note", textContent: "Your answer goes to the top, so you deal with it first." }) : null,
       h("div", { class: "row" },
         h("button", { class: "btn main", "data-f": "answer-add", textContent: "Add step" }),

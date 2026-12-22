@@ -57,7 +57,25 @@ summary { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; pa
 .ask { border: var(--line); border-top: 8px solid var(--pink); background: var(--surface); padding: 1rem; text-align: left; }
 .ask > * + * { margin-top: .9rem; }
 .ask label { font-weight: 700; font-size: 1.2rem; display: block; }
-.ask input[type=text] { margin-top: .5rem; background: var(--paper); }
+.ask input[type=text] { margin-top: 1rem; background: var(--paper); }
+/* The round one: pink like the sand, with a pleading face */
+.btn.stuck.stuck { display: inline-flex; align-items: center; gap: .55rem; background: var(--pink); color: var(--black); border-radius: 999px; padding: .2rem 1.1rem .2rem .7rem; }
+.btn.stuck.stuck:hover { background: #ff63b1; }
+.face-mini { flex: none; width: 2.9rem; height: 2.2rem; overflow: visible; }
+.grin, .happy .sad, .btn.stuck:is(:hover, :focus-visible) .sad { display: none; }
+.happy .grin, .btn.stuck:is(:hover, :focus-visible) .grin { display: inline; }
+.btn.stuck:is(:hover, :focus-visible) .shine { transform: translateY(-1px); }
+.btn.stuck:is(:hover, :focus-visible) .brows { transform: translateY(-2px); }
+.question { display: flex; align-items: center; gap: .8rem; }
+.question .face-mini { width: 3.6rem; height: 2.7rem; background: var(--pink); border-radius: 999px; padding: .25rem .45rem; }
+.eyes { transform-origin: 32px 26px; }
+@media (prefers-reduced-motion: no-preference) {
+  .shine, .brows { transition: transform .2s; }
+  .hello { animation: hello .35s ease-out; }
+  .happy .eyes { animation: wink .45s ease-in-out; }
+}
+@keyframes hello { from { transform: translateY(.8rem) scale(.7); } 70% { transform: translateY(-.15rem) scale(1.06); } to { transform: none; } }
+@keyframes wink { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.1); } }
 .asking-box { max-width: 36rem; margin-inline: auto; }
 .stage .ask .row { justify-content: flex-start; }
 .stage .ask .note { margin-inline: 0; }
