@@ -23,7 +23,7 @@ section > * + * { margin-top: 1rem; }
 .maker summary { list-style: none; cursor: pointer; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; margin-left: -.7rem; font-size: 1.15rem; }
 .maker summary::-webkit-details-marker { display: none; }
 .maker p { margin: .3rem 0; max-width: 34rem; }
-.maker p + p { display: flex; gap: 1.5rem; }
+.maker p:last-child { display: flex; gap: 1.5rem; }
 .maker a { color: inherit; padding: .3rem 0; }
 main:has(#view-focus:not([hidden])) footer { display: none; }
 .settings { border: var(--line); background: var(--surface); padding: .5rem 1rem; }
