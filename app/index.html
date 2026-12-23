@@ -58,12 +58,11 @@
 </div>
 <p class="hint"><svg class="bulb" viewBox="0 0 48 60" aria-hidden="true"><path class="glow" d="M24 5C12 5 6 14 7 23C8 32 16 34 17 43L31 43C32 34 40 32 41 22C42 13 35 5 24 5Z"/><path d="M18 49L31 48M20 55L29 54M19 25C21 29 22 24 24 28C26 24 27 29 29 25"/></svg><span><strong>Did you know?</strong> Your tasks are only saved in your browser, never on our server. You can also install foküs on your device. That way it works fully offline, and it's AI-free!</span></p>
 <div id="install-row" hidden>
-<h2>Get the app</h2>
-<div class="settings"><div class="setting"><span class="grow"><strong>Install foküs</strong><small id="install-text">It gets its own icon and window, and works without internet.</small></span><button type="button" class="btn" id="install" hidden>Install</button></div></div>
+<button type="button" class="btn" id="install">Install foküs</button>
+<p class="settings" id="install-text" hidden></p>
 </div>
 <button type="button" class="btn main" id="look-done">See Task List</button>
 <p class="hint" id="agents" hidden><svg class="robot" viewBox="0 0 100 104" aria-hidden="true"><path class="wire" d="M50 26V15"/><circle class="lamp" cx="50" cy="9" r="7"/><rect class="ear" x="2" y="50" width="12" height="24" rx="4"/><rect class="ear" x="86" y="50" width="12" height="24" rx="4"/><rect class="head" x="11" y="24" width="78" height="76" rx="16"/><circle class="eye" cx="38" cy="45" r="7.5"/><circle class="eye" cx="62" cy="45" r="7.5"/><path class="mouth" d="M32 59V66A18 18 0 0 0 68 66V59"/></svg><span><strong>Got an AI agent?</strong> Point it <a href="https://github.com/tentaclequing/fokues/blob/main/skills/fokues/SKILL.md">here</a>, and it'll know how to use foküs.</span></p>
-<p class="legal"><a href="https://gianna-brachetti.com/impressum/" target="_blank" rel="noopener">Impressum</a> <a href="privacy.html">Privacy</a></p>
 </section>
 
 <section id="view-add" hidden>
@@ -88,11 +87,12 @@
 </section>
 
 <section id="view-focus" hidden></section>
-<footer><details class="maker"><summary title="Contact and support"><span aria-hidden="true">🐙</span><span class="offscreen">Contact and support</span></summary>
+<footer class="corner"><details class="maker" name="corner"><summary title="Contact"><span aria-hidden="true">🐙</span><span class="offscreen">Contact</span></summary>
 <p>foküs is still in beta - bear with us! We suggest you <a href="#backup">save a backup</a> of your tasks.</p>
-<p>Questions, ideas or something broken? <a href="https://github.com/tentaclequing/fokues/issues" target="_blank" rel="noopener">Contact the developer on GitHub</a> (public).</p>
-<p>foküs is free. If it helps you, you can <a href="https://ko-fi.com/fokues" target="_blank" rel="noopener">support its upkeep on Ko-fi</a>.</p>
-<p><a href="https://gianna-brachetti.com/impressum/" target="_blank" rel="noopener">Impressum</a> <a href="privacy.html">Privacy</a> <a href="https://github.com/tentaclequing/fokues/blob/main/skills/fokues/SKILL.md" target="_blank" rel="noopener">For AI agents</a></p></details></footer>
+<p>Questions, ideas or something broken? <a href="https://github.com/tentaclequing/fokues/issues" target="_blank" rel="noopener">Contact the developer on GitHub</a> (public).</p></details>
+<details class="maker free" name="corner"><summary><span class="stars" aria-hidden="true">✨</span> free<span class="offscreen">, support foküs</span></summary>
+<p>foküs is free<span class="offscreen">.</span> <svg class="heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.5 1 11.5 1 7A5.8 5.8 0 0 1 12 4.3A5.8 5.8 0 0 1 23 7C23 11.5 19 15.5 12 21Z"/></svg> If it helps you, you can <a href="https://ko-fi.com/fokues" target="_blank" rel="noopener">support its upkeep on Ko-fi</a>.</p></details>
+<p class="legal"><a href="https://gianna-brachetti.com/impressum/" target="_blank" rel="noopener">Impressum</a> <a href="privacy.html">Privacy</a></p></footer>
 </main>
 <div class="status" id="status" role="status"></div>
 <p class="offscreen" id="announce" role="status"></p>

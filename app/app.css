@@ -54,6 +54,8 @@ section > * + * { margin-top: 1rem; }
 #agents { margin: 2.2rem 0 0; }
 #intro-start[hidden] { display: none; }
 #intro-done { margin: 1rem 0 .5rem; }
+#install-text { margin-top: .8rem; padding: .9rem 1rem; max-width: none; }
+#install-text[hidden] { display: none; }
 /* Phones: small previews beside the words, so the button is not far away */
 @media (max-width: 40rem) {
   .looks { gap: .7rem; }
@@ -83,12 +85,24 @@ section > * + * { margin-top: 1rem; }
 .reading p { margin: .7rem 0; }
 .reading hr { border: 0; border-top: var(--line); margin: 4rem 0 3rem; }
 /* Contact and support: a tiny octopus at the end of every page except Focus. */
-.maker { margin-top: 3rem; border: 0; padding: 0; font-size: .95rem; color: var(--grey); }
+.corner { position: relative; margin-top: 2rem; }
+.maker { margin-top: 0; border: 0; padding: 0; font-size: .95rem; color: var(--grey); }
 .maker summary { list-style: none; cursor: pointer; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; margin-left: -.7rem; font-size: 1.15rem; }
 .maker summary::-webkit-details-marker { display: none; }
-.maker p { margin: .3rem 0; max-width: 34rem; }
-.maker p:last-child { display: flex; gap: 1.5rem; }
+.maker p { margin: .3rem 0; max-width: none; }
 .maker a { color: inherit; padding: .3rem 0; }
+/* One line at the end of the page: the octopus and "free" on the left, Impressum and Privacy on the right.
+   Their words open underneath, and only one of the two is open at a time. */
+.corner .legal { position: absolute; top: 0; right: 0; display: flex; justify-content: flex-end; align-items: center; gap: 1.2rem; height: 2.75rem; margin: 0; font-size: .95rem; color: var(--grey); }
+.corner .legal a { color: inherit; padding: .3rem 0; }
+.corner .maker { margin: 0 !important; pointer-events: none; }
+.maker > * { pointer-events: auto; }
+.corner .maker summary { margin: 0 0 0 -.7rem; }
+.corner .free { position: absolute; top: 0; left: 0; right: 0; margin: 0 !important; }
+.corner .free summary { display: flex; align-items: center; gap: .35rem; width: max-content; margin: 0 0 0 2.05rem; padding: 0 .4rem; font-size: .95rem; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.free .stars { filter: grayscale(1); }
+[data-theme=light] .free .stars { filter: grayscale(1) brightness(.55); }
+.heart { width: .95em; height: auto; fill: currentColor; vertical-align: -.1em; }
 main:has(#view-focus:not([hidden])) footer { display: none; }
 .settings { border: var(--line); background: var(--surface); padding: .5rem 1rem; }
 .setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .4rem 0; }

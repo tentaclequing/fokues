@@ -93,6 +93,7 @@
 [data-calm] :is(.face, .shine, .brows) { transition: none; }
 
 [data-calm] .maker summary span { filter: grayscale(1); }
+[data-calm][data-theme=light] .free summary .stars { filter: grayscale(1) brightness(.55); }
 
 /* The intro: only the sand is lavender, so the button below stays grey */
 [data-calm] .arrow { stroke: var(--edge); }
